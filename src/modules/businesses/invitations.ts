@@ -4,6 +4,9 @@ import { z } from "zod";
 import { invitations, locations, type Business } from "@/db/schema";
 import type { BusinessScope, ScopedMember } from "@/db/scope";
 import { generateToken, hashToken } from "@/lib/tokens";
+import { emailText } from "@/i18n/translator";
+import { sendEmail } from "@/integrations/email";
+import { consumeRateLimit } from "@/modules/abuse/rate-limit";
 import { entitlement } from "@/modules/entitlements/resolve";
 
 /**
@@ -70,6 +73,71 @@ export async function createInvitation(
     });
   });
   return { ok: true, token, expiresAt };
+}
+
+export type InviteEmailError = "forbidden" | "not_found" | "email_invalid" | "rate_limited";
+
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/**
+ * Emails a link the owner has just made to the person she names. The link
+ * itself is the invitation; the email only carries it.
+ */
+export async function sendInvitationEmail(
+  scope: BusinessScope,
+  token: string,
+  email: string,
+  inviteUrl: string,
+  now = new Date(),
+): Promise<{ ok: true } | { ok: false; error: InviteEmailError }> {
+  if (!scope.can("staff.manage")) return { ok: false, error: "forbidden" };
+  const address = z.email().max(200).safeParse(email.trim().toLowerCase());
+  if (!address.success) return { ok: false, error: "email_invalid" };
+  if (!/^[0-9a-f]{64}$/.test(token)) return { ok: false, error: "not_found" };
+
+  const [invitation] = await scope.select(
+    invitations,
+    and(eq(invitations.tokenHash, hashToken(token)), isNull(invitations.acceptedAt), gt(invitations.expiresAt, now)),
+  );
+  if (!invitation) return { ok: false, error: "not_found" };
+
+  // An owner's account cannot be used to send floods of email through us.
+  const limit = await consumeRateLimit({
+    key: `invite-email:business:${scope.businessId}`,
+    limit: 20,
+    windowSeconds: 60 * 60,
+  });
+  if (!limit.ok) return { ok: false, error: "rate_limited" };
+
+  const business = await scope.business();
+  const t = emailText();
+  const values = { business: business.name };
+  const lines = [t("invite.body", values), t("invite.expiry"), t("invite.notYou")];
+  const action = t("invite.action");
+  await sendEmail({
+    to: address.data,
+    subject: t("invite.subject", values),
+    text: [lines[0], "", `${action}: ${inviteUrl}`, "", lines[1], lines[2], "", t("signature")].join("\n"),
+    html: [
+      `<p>${escapeHtml(lines[0]!)}</p>`,
+      `<p><a href="${escapeHtml(inviteUrl)}">${escapeHtml(action)}</a></p>`,
+      `<p>${escapeHtml(lines[1]!)}<br>${escapeHtml(lines[2]!)}</p>`,
+      `<p>${escapeHtml(t("signature"))}</p>`,
+    ].join("\n"),
+  });
+
+  await scope.transaction(async (scoped) => {
+    await scoped.update(invitations, { invitedContact: address.data }, eq(invitations.id, invitation.id));
+    await scoped.log({
+      action: "invitation.emailed",
+      entityType: "invitation",
+      entityId: invitation.id,
+      after: { to: address.data },
+    });
+  });
+  return { ok: true };
 }
 
 /** Links not yet used and not yet run out, newest first. */

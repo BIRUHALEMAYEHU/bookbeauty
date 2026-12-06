@@ -4,10 +4,24 @@ import { getTranslations } from "next-intl/server";
 import { appUrl } from "@/env";
 import { formatDate } from "@/lib/time";
 import { listPendingInvitations, staffSeats } from "@/modules/businesses/invitations";
-import { createInvitationAction, revokeInvitationAction } from "@/modules/businesses/team-actions";
+import { ClientText } from "@/i18n/client-text";
+import {
+  createInvitationAction,
+  revokeInvitationAction,
+  sendInvitationEmailAction,
+} from "@/modules/businesses/team-actions";
 import { currentScope } from "../current-scope";
+import { InviteLink } from "./invite-link";
 
-const NOTICES = ["team_full", "forbidden", "not_a_salon", "not_found"] as const;
+const NOTICES = [
+  "team_full",
+  "forbidden",
+  "not_a_salon",
+  "not_found",
+  "emailed",
+  "email_invalid",
+  "rate_limited",
+] as const;
 
 async function Team({
   params,
@@ -42,24 +56,43 @@ async function Team({
       </div>
 
       {shownNotice ? (
-        <p className="rounded-md bg-warning-tint px-3 py-2 text-sm" role="status">
+        <p
+          className={`rounded-md px-3 py-2 text-sm ${
+            shownNotice === "emailed" ? "bg-primary-tint text-primary-dark" : "bg-warning-tint"
+          }`}
+          role="status"
+        >
           {t(`notices.${shownNotice}`)}
         </p>
       ) : null}
 
-      {link ? (
-        <section className="space-y-3 rounded-md bg-primary-tint p-4">
+      {link && invite ? (
+        <section className="space-y-4 rounded-md bg-primary-tint p-4">
           <h2 className="title-sm">{t("linkTitle")}</h2>
-          <p className="break-all rounded-md bg-white px-3 py-2.5 font-semibold">{link}</p>
           <p className="text-sm">{t("linkHint")}</p>
-          <a
-            href={`https://t.me/share/url?url=${encodeURIComponent(link)}`}
-            className="btn btn-primary btn-small"
-            target="_blank"
-            rel="noreferrer"
+          <ClientText sections={["team"]}>
+            <InviteLink link={link} businessName={business.name} />
+          </ClientText>
+          <form
+            action={sendInvitationEmailAction.bind(null, businessId, invite)}
+            className="space-y-2 border-t border-line pt-4"
           >
-            {t("shareTelegram")}
-          </a>
+            <label className="field">
+              <span>{t("emailLabel")}</span>
+              <input
+                name="email"
+                type="email"
+                required
+                maxLength={200}
+                autoComplete="off"
+                placeholder={t("emailPlaceholder")}
+                className="field-input bg-white"
+              />
+            </label>
+            <button type="submit" className="btn btn-quiet btn-small">
+              {t("emailSend")}
+            </button>
+          </form>
         </section>
       ) : null}
 

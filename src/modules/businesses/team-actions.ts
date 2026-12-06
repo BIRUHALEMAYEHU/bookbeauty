@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { forBusiness } from "@/db/scope";
 import { cacheTags } from "@/lib/cache-tags";
 import { getSessionUser } from "@/modules/identity/session";
-import { createInvitation, revokeInvitation } from "./invitations";
+import { appUrl } from "@/env";
+import { createInvitation, revokeInvitation, sendInvitationEmail } from "./invitations";
 import { PENDING_INVITE_COOKIE } from "./invite-cookie";
 import { acceptInvitation } from "./join";
 
@@ -25,6 +26,15 @@ export async function createInvitationAction(businessId: string) {
       ? `/dashboard/${businessId}/team?invite=${result.token}`
       : `/dashboard/${businessId}/team?notice=${result.error}`,
   );
+}
+
+/** Emails the link just made; the page keeps showing it, so it can still be copied or shared. */
+export async function sendInvitationEmailAction(businessId: string, token: string, formData: FormData) {
+  const scope = await scopeFor(businessId);
+  const result = scope
+    ? await sendInvitationEmail(scope, token, String(formData.get("email") ?? ""), appUrl(`/join/${token}`))
+    : { ok: false as const, error: "forbidden" };
+  redirect(`/dashboard/${businessId}/team?invite=${token}&notice=${result.ok ? "emailed" : result.error}`);
 }
 
 export async function revokeInvitationAction(businessId: string, invitationId: string) {

@@ -182,6 +182,13 @@
       "action": "Choose a new password",
       "expiry": "This link works for 1 hour and only once.",
       "notYou": "If this was not you, ignore this email. Your password stays the same."
+    },
+    "invite": {
+      "subject": "{business} invited you to join their team on Book",
+      "body": "{business} invited you to join their team on Book as a stylist. You will see your bookings and customers there, and they will show you on their page.",
+      "action": "Join the team",
+      "expiry": "This link works for 7 days and only once.",
+      "notYou": "If you were not expecting this, ignore this email."
     }
   },
   "roles": {
@@ -586,8 +593,8 @@
     "invite": "Invite a stylist",
     "inviteHint": "You get a link to send by Telegram, SMS or any chat. Whoever opens it joins as a stylist. It works once, for 7 days.",
     "linkTitle": "Your invitation link",
-    "linkHint": "Send it now: for safety it is shown only once. If you lose it, make a new one.",
-    "shareTelegram": "Send on Telegram",
+    "linkHint": "Send it to your teammate now. For safety it is shown only on this page; if you lose it, make a new one.",
+    "shareTelegram": "Telegram",
     "pendingTitle": "Links not used yet",
     "pendingItem": "Made {created}, works until {expires}",
     "revoke": "Stop this link",
@@ -596,8 +603,19 @@
       "team_full": "Your plan's staff places are all used. A place is needed before someone can join.",
       "forbidden": "You do not have permission to invite people here.",
       "not_a_salon": "Only a salon can invite a team.",
-      "not_found": "That link no longer exists."
-    }
+      "not_found": "That link no longer works. Make a new one.",
+      "emailed": "Invitation sent. She will get an email with the link.",
+      "email_invalid": "Check the email address.",
+      "rate_limited": "You have sent many invitations in a short time. Wait an hour and try again."
+    },
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share…",
+    "shareSms": "SMS",
+    "shareText": "Join the team at {business} on Book:",
+    "emailLabel": "Or send it by email",
+    "emailPlaceholder": "her email address",
+    "emailSend": "Send invitation"
   },
   "join": {
     "title": "Join {business}",
@@ -665,7 +683,8 @@
       "invitation_created": "Made an invitation link",
       "invitation_revoked": "Stopped an invitation link",
       "membership_joined": "Joined the team",
-      "data_exported": "Downloaded data"
+      "data_exported": "Downloaded data",
+      "invitation_emailed": "Emailed an invitation link"
     },
     "changed": "Changed: {fields}",
     "fields": {
@@ -694,7 +713,8 @@
       "dateOfBirth": "date of birth",
       "allergies": "allergies",
       "email": "email",
-      "kind": "what"
+      "kind": "what",
+      "to": "to"
     }
   },
   "admin": {
