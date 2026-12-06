@@ -1,13 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
-import { env } from "@/env";
+import { telegramSecretToken } from "@/integrations/telegram";
 import { handleTelegramUpdate, type TelegramUpdate } from "@/modules/messaging/telegram";
 
 /**
  * Where Telegram delivers the bot's updates. Only requests carrying the
- * secret we gave Telegram are accepted (TELEGRAM_WEBHOOK_SECRET).
+ * secret we gave Telegram are accepted (derived from TELEGRAM_WEBHOOK_SECRET).
  */
 function hasSecret(request: Request) {
-  const expected = env.TELEGRAM_WEBHOOK_SECRET;
+  const expected = telegramSecretToken();
   const given = request.headers.get("x-telegram-bot-api-secret-token");
   if (!expected || !given) return false;
   const a = Buffer.from(given);

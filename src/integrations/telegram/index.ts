@@ -1,5 +1,16 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { env } from "@/env";
+
+/**
+ * The secret Telegram sends back with every update. Telegram allows only
+ * letters, digits, _ and -, so it is a hash of TELEGRAM_WEBHOOK_SECRET
+ * rather than the setting itself. Null when the setting is missing.
+ */
+export function telegramSecretToken(): string | null {
+  const secret = env.TELEGRAM_WEBHOOK_SECRET;
+  return secret ? createHash("sha256").update(`telegram-webhook:${secret}`).digest("hex") : null;
+}
 
 /**
  * The only way the platform talks to the Telegram Bot API (technical-plan

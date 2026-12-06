@@ -11,7 +11,7 @@ import {
 import { generateToken, hashToken } from "@/lib/tokens";
 import { createTranslator } from "next-intl";
 import { appUrl, env, telegramMessagesEnabled } from "@/env";
-import { sendTelegramMessage, setTelegramWebhook } from "@/integrations/telegram";
+import { sendTelegramMessage, setTelegramWebhook, telegramSecretToken } from "@/integrations/telegram";
 import en from "@/messages/en.json";
 import { requeueRemindersForRecord } from "./queue";
 
@@ -83,7 +83,7 @@ export async function registerTelegramWebhook() {
   if (!telegramMessagesEnabled()) return;
   // A local run of the built app is "production" too; never point the real bot at a developer's machine.
   if (!appUrl().startsWith("https://")) return;
-  await setTelegramWebhook(appUrl("/api/telegram/webhook"), env.TELEGRAM_WEBHOOK_SECRET!);
+  await setTelegramWebhook(appUrl("/api/telegram/webhook"), telegramSecretToken()!);
   console.info("[telegram] webhook set");
 }
 

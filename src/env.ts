@@ -18,10 +18,15 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_BOT_USERNAME: z.string().optional().transform(cleanTelegramUsername),
-  /** Sent back by Telegram with every update, so nobody else can post to the bot's address. */
+  /**
+   * Proves an update really comes from Telegram. Any random text of 16 or more
+   * characters: Render generates it as base64 (with + / =), which Telegram
+   * does not accept as is, so what Telegram is given is derived from it
+   * (telegramSecretToken in src/integrations/telegram).
+   */
   TELEGRAM_WEBHOOK_SECRET: z.preprocess(
     (value) => (value === "" ? undefined : value),
-    z.string().regex(/^[A-Za-z0-9_-]{16,256}$/).optional(),
+    z.string().min(16).optional(),
   ),
   /** Comma-separated emails that are platform administrators once verified. */
   PLATFORM_ADMIN_EMAILS: z.string().optional(),

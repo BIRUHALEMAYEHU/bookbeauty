@@ -6,7 +6,7 @@ import { authIdentities, memberships, messages, telegramChats, users } from "@/d
 import { forBusiness } from "@/db/scope";
 import { env } from "@/env";
 import { capturedEmails } from "@/integrations/email";
-import { capturedTelegramMessages } from "@/integrations/telegram";
+import { capturedTelegramMessages, telegramSecretToken } from "@/integrations/telegram";
 import { zonedTimeToUtc } from "@/lib/time";
 import { setWeeklyHours } from "@/modules/availability/hours";
 import { holdSlot, loadBookingContext, submitBooking, type BookingContext } from "@/modules/booking/engine";
@@ -37,7 +37,8 @@ const dayBefore = zonedTimeToUtc("2026-11-17", 600, TZ);
 beforeAll(() => {
   env.TELEGRAM_BOT_USERNAME = "book_test_bot";
   env.TELEGRAM_BOT_TOKEN = "";
-  env.TELEGRAM_WEBHOOK_SECRET = "test-webhook-secret-123";
+  // Like the value Render generates: base64, with + / and =.
+  env.TELEGRAM_WEBHOOK_SECRET = "q3Zr+8Yk/pL0w2Xc9VbN4mT7sR1aE6dF=";
 });
 
 function stamp() {
@@ -230,7 +231,11 @@ describe("the webhook", () => {
     const hello = { message: { chat: { id: 42, type: "private" }, text: "/start" } };
     expect((await webhook(request(null, hello))).status).toBe(401);
     expect((await webhook(request("wrong-secret-value-123", hello))).status).toBe(401);
-    expect((await webhook(request("test-webhook-secret-123", hello))).status).toBe(200);
+    // Telegram sends back the derived token, which uses only the characters it allows.
+    const token = telegramSecretToken()!;
+    expect(token).toMatch(/^[A-Za-z0-9_-]{1,256}$/);
+    expect((await webhook(request(env.TELEGRAM_WEBHOOK_SECRET!, hello))).status).toBe(401);
+    expect((await webhook(request(token, hello))).status).toBe(200);
     expect(capturedTelegramMessages().filter((m) => m.chatId === "42").at(-1)?.text).toContain("booking reminders");
   });
 });
