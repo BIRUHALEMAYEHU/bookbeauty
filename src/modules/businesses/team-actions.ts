@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { forBusiness } from "@/db/scope";
 import { cacheTags } from "@/lib/cache-tags";
@@ -13,7 +13,21 @@ import { acceptInvitation } from "./join";
 
 async function scopeFor(businessId: string) {
   const user = await getSessionUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    // TEMPORARY (6 Dec 2026): find out why this request arrives without a login on the live
+    // server. Logs which address and which cookie names arrived, never their values.
+    const h = await headers();
+    console.warn(
+      "[team-action] no session",
+      JSON.stringify({
+        host: h.get("host"),
+        forwardedHost: h.get("x-forwarded-host"),
+        origin: h.get("origin"),
+        cookies: (await cookies()).getAll().map((cookie) => cookie.name),
+      }),
+    );
+    redirect("/login");
+  }
   return forBusiness(businessId, user.id);
 }
 
