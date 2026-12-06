@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { PENDING_INVITE_COOKIE } from "@/modules/businesses/invite-cookie";
 import { adminUrl } from "@/env";
 import { listHats } from "@/modules/businesses/queries";
 import { getSessionUser } from "@/modules/identity/session";
@@ -17,6 +19,10 @@ async function ChooseHat() {
   const tRoles = await getTranslations("roles");
   const user = await getSessionUser();
   if (!user) redirect("/login");
+
+  // She opened an invitation before logging in: take her back to it.
+  const pendingInvite = (await cookies()).get(PENDING_INVITE_COOKIE)?.value;
+  if (pendingInvite && /^[0-9a-f]{64}$/.test(pendingInvite)) redirect(`/join/${pendingInvite}`);
 
   const hats = await listHats(user.id);
   if (hats.length === 0) {

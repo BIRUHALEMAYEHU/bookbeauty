@@ -71,6 +71,9 @@ async function DashboardHeader({ params }: { params: Promise<{ businessId: strin
               : []),
             { href: `/dashboard/${businessId}/services`, label: t("nav.services") },
             { href: `/dashboard/${businessId}/hours`, label: t("nav.hours") },
+            ...(scope.can("staff.manage")
+              ? [{ href: `/dashboard/${businessId}/team`, label: t("nav.team") }]
+              : []),
             ...(scope.can("settings.manage")
               ? [{ href: `/dashboard/${businessId}/page-settings`, label: t("nav.page") }]
               : []),

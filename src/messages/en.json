@@ -111,7 +111,7 @@
     "employeeTitle": "I work at a salon",
     "employeeBody": "Join with an invitation from your owner or manager.",
     "employeeWaiting": "Ask your salon for an invitation link.",
-    "employeeWaitingHint": "When you open their link while signed in, you will join their team. Searching for a salon to request to join comes later.",
+    "employeeWaitingHint": "Open the invitation link they send you. If you are not logged in yet, log in or create your account and you will come back to it. Searching for a salon to ask to join comes later.",
     "handle": "Handle",
     "handlePlaceholder": "meronhair",
     "handleHint": "Shown as @handle. Letters, numbers and hyphens only.",
@@ -199,6 +199,7 @@
       "income": "Income",
       "services": "Services",
       "hours": "Hours",
+      "team": "Team",
       "page": "Public page",
       "activity": "Activity log"
     },
@@ -558,6 +559,52 @@
     "overview": "{amount} paid this month from {count, plural, one {# visit} other {# visits}}.",
     "overviewLink": "See income"
   },
+  "team": {
+    "title": "Team",
+    "subtitle": "The people who work here. Each stylist sets out her own services and hours with you.",
+    "membersTitle": "On the team",
+    "seats": "{used} of {limit} staff places used on your plan.",
+    "invite": "Invite a stylist",
+    "inviteHint": "You get a link to send by Telegram, SMS or any chat. Whoever opens it joins as a stylist. It works once, for 7 days.",
+    "linkTitle": "Your invitation link",
+    "linkHint": "Send it now: for safety it is shown only once. If you lose it, make a new one.",
+    "shareTelegram": "Send on Telegram",
+    "pendingTitle": "Links not used yet",
+    "pendingItem": "Made {created}, works until {expires}",
+    "revoke": "Stop this link",
+    "soloNote": "Your own practice has just you. To work with others, add a salon from \"Add a practice or salon\".",
+    "notices": {
+      "team_full": "Your plan's staff places are all used. A place is needed before someone can join.",
+      "forbidden": "You do not have permission to invite people here.",
+      "not_a_salon": "Only a salon can invite a team.",
+      "not_found": "That link no longer exists."
+    }
+  },
+  "join": {
+    "title": "Join {business}",
+    "body": "{business} invited you to join their team as a stylist. You will see your bookings and customers there, and they will show you on their page.",
+    "loggedOut": "Log in or create your account first, then you will come back here.",
+    "login": "Log in",
+    "signup": "Create an account",
+    "profileTitle": "Your professional name",
+    "profileHint": "This is how customers see you, on the salon's page and on your own page.",
+    "displayName": "Your name",
+    "handle": "Your page address",
+    "handleHint": "Letters, numbers and dashes, for example hana-braids.",
+    "accept": "Join the team",
+    "joining": "Joining…",
+    "invalidTitle": "This invitation does not work",
+    "invalidBody": "It was already used, it ran out after 7 days, or it was stopped. Ask the salon for a new link.",
+    "openDashboard": "Open your dashboard",
+    "errors": {
+      "invalid": "This invitation no longer works. Ask the salon for a new link.",
+      "team_full": "The salon's team is full on its plan. Ask the owner to make room.",
+      "needs_profile": "Choose your name and page address.",
+      "invalid_input": "Check your name and page address.",
+      "handle_taken": "That page address is taken. Try another.",
+      "handle_reserved": "That page address cannot be used. Try another."
+    }
+  },
   "activity": {
     "title": "Activity log",
     "subtitle": "Who changed what, and when. Entries cannot be edited or deleted.",
@@ -595,7 +642,10 @@
       "booking_completed": "Completed a visit",
       "booking_no_show": "Marked a customer as not coming",
       "customer_updated": "Changed a customer's details",
-      "customer_split": "Split a customer record"
+      "customer_split": "Split a customer record",
+      "invitation_created": "Made an invitation link",
+      "invitation_revoked": "Stopped an invitation link",
+      "membership_joined": "Joined the team"
     },
     "changed": "Changed: {fields}",
     "fields": {

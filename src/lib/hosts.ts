@@ -59,6 +59,7 @@ const APP_PATHS = [
   "/dashboard",
   "/account",
   "/api/auth",
+  "/join",
   // Telegram does not follow redirects, so its webhook must answer on the app address it was given.
   "/api/telegram",
 ];
