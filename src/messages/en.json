@@ -97,6 +97,18 @@
     "openDashboard": "Open",
     "adminLink": "Platform administration"
   },
+  "calendarFeed": {
+    "title": "Your calendar",
+    "hint": "See your bookings from every place you work in Apple, Google or Outlook Calendar. It shows the service, the customer's name and the place; phone numbers and notes stay here.",
+    "create": "Make my calendar link",
+    "replace": "Make a new link",
+    "turnOff": "Turn the link off",
+    "on": "Your calendar link is on. For safety it is not shown again; make a new link if you need it, and the old one stops working.",
+    "newLink": "Your calendar link",
+    "shownOnce": "Add it now: it is shown only this once. Anyone with the link can see your bookings, so keep it to yourself.",
+    "addApple": "Add to Apple Calendar",
+    "google": "Google Calendar: on a computer, open Other calendars, choose From URL and paste the link."
+  },
   "onboarding": {
     "title": "How will you use Book?",
     "subtitle": "You can add another path later. Pick the one that fits you now.",

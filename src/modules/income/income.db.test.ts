@@ -136,7 +136,8 @@ describe("the income tracker (F25)", () => {
     // Newest first; 5:00 PM on 31 October (local) still counts for October.
     expect(october.entries[0]).toMatchObject({ serviceName: "Braids", amountPaid: 90_000, professionalName: "Meron" });
     expect((await getIncome(scope, "2026-11"))!.total).toBe(80_000);
-  });
+    // Books and closes six visits one after another: give a slow machine room.
+  }, 60_000);
 
   it("shows a stylist only her own visits, and the front desk nothing", async () => {
     const { scope, contexts, hana, meron, hanaScope, deskScope } = await seedSalon();

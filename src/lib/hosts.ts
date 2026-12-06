@@ -60,6 +60,8 @@ const APP_PATHS = [
   "/account",
   "/api/auth",
   "/join",
+  // Calendar apps do not follow redirects reliably; the feed answers on the app address.
+  "/api/calendar",
   // Telegram does not follow redirects, so its webhook must answer on the app address it was given.
   "/api/telegram",
 ];

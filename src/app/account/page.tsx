@@ -2,7 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { adminUrl } from "@/env";
+import { adminUrl, appUrl } from "@/env";
+import { hasProfessionalProfile } from "@/modules/businesses/join";
+import { createCalendarFeedAction, revokeCalendarFeedAction } from "@/modules/calendar/actions";
+import { hasCalendarFeed } from "@/modules/calendar/feed";
 import { listMembershipsForUser } from "@/modules/businesses/queries";
 import { logoutAction, resendVerificationAction } from "@/modules/identity/actions";
 import { getSessionUser } from "@/modules/identity/session";
@@ -26,7 +29,7 @@ function asNotice(value: string | undefined): Notice | null {
 async function AccountBody({
   searchParams,
 }: {
-  searchParams: Promise<{ notice?: string }>;
+  searchParams: Promise<{ notice?: string; feed?: string }>;
 }) {
   const t = await getTranslations("account");
   const tRoles = await getTranslations("roles");
@@ -35,7 +38,15 @@ async function AccountBody({
 
   const memberships = await listMembershipsForUser(user.id);
   const admin = await isPlatformAdmin(user.id);
-  const notice = asNotice((await searchParams).notice);
+  const params = await searchParams;
+  const notice = asNotice(params.notice);
+  // Only someone who serves customers has appointments to put in a calendar.
+  const professional = await hasProfessionalProfile(user.id);
+  const feedOn = professional && (await hasCalendarFeed(user.id));
+  // A new link is shown once, straight after it is made: only its hash is kept.
+  const newFeed =
+    params.feed && /^[0-9a-f]{64}$/.test(params.feed) ? appUrl(`/api/calendar/${params.feed}.ics`) : null;
+  const tCalendar = await getTranslations("calendarFeed");
   const needsVerification = Boolean(user.email && !user.emailVerifiedAt);
 
   return (
@@ -115,6 +126,43 @@ async function AccountBody({
         )}
       </section>
 
+      {professional ? (
+        <section className="space-y-3 border-y border-line py-5">
+          <h2 className="title-sm">{tCalendar("title")}</h2>
+          <p className="text-sm text-muted">{tCalendar("hint")}</p>
+          {newFeed ? (
+            <div className="space-y-3 rounded-md bg-primary-tint p-4">
+              <p className="text-sm font-semibold">{tCalendar("newLink")}</p>
+              <p className="break-all rounded-md bg-white px-3 py-2.5 text-sm">{newFeed}</p>
+              <p className="text-sm">{tCalendar("shownOnce")}</p>
+              <a href={newFeed.replace(/^https?:/, "webcal:")} className="btn btn-primary btn-small">
+                {tCalendar("addApple")}
+              </a>
+              <p className="text-sm">{tCalendar("google")}</p>
+            </div>
+          ) : feedOn ? (
+            <p className="text-sm">{tCalendar("on")}</p>
+          ) : null}
+          <div className="flex flex-wrap gap-3">
+            <form action={createCalendarFeedAction}>
+              <button
+                type="submit"
+                className={feedOn || newFeed ? "btn btn-quiet btn-small" : "btn btn-primary btn-small"}
+              >
+                {feedOn || newFeed ? tCalendar("replace") : tCalendar("create")}
+              </button>
+            </form>
+            {feedOn || newFeed ? (
+              <form action={revokeCalendarFeedAction}>
+                <button type="submit" className="btn btn-quiet btn-small">
+                  {tCalendar("turnOff")}
+                </button>
+              </form>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       {admin ? (
         <p className="text-sm">
           <a href={adminUrl("/admin")} className="link">
@@ -138,7 +186,7 @@ async function AccountBody({
 export default function AccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ notice?: string }>;
+  searchParams: Promise<{ notice?: string; feed?: string }>;
 }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-6">

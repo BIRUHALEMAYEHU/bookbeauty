@@ -36,7 +36,8 @@
     "src/modules/public/**",
     "src/modules/booking/engine.ts",
     "src/modules/messaging/**",
-    "src/modules/businesses/join.ts"
+    "src/modules/businesses/join.ts",
+    "src/modules/calendar/feed.ts"
   ],
   "databaseFilesReason": "Accounts, sessions, rate limits, platform admins and plans are not business data. The others are platform files below.",
   "platformFiles": [
@@ -49,7 +50,8 @@
     "src/modules/platform/**",
     "src/modules/booking/engine.ts",
     "src/modules/messaging/**",
-    "src/modules/businesses/join.ts"
+    "src/modules/businesses/join.ts",
+    "src/modules/calendar/feed.ts"
   ],
-  "platformFilesReason": "These create businesses, decide who is acting in one, resolve plans, write the activity log, read the published parts of business pages for guests, let someone join a team from an invitation (before she is a member), take bookings from guests (who have no membership, and whose chosen professional may be busy at another business), send messages about bookings (to guests with no scope, and from a background job that serves every business), and run the platform administrator's screens. They run before a scope exists, or for every business, so they read business tables directly. Keep this list short."
+  "platformFilesReason": "These create businesses, decide who is acting in one, resolve plans, write the activity log, read the published parts of business pages for guests, let someone join a team from an invitation (before she is a member), take bookings from guests (who have no membership, and whose chosen professional may be busy at another business), serve a professional's calendar feed (her appointments at every business, read by a calendar app with no login), send messages about bookings (to guests with no scope, and from a background job that serves every business), and run the platform administrator's screens. They run before a scope exists, or for every business, so they read business tables directly. Keep this list short."
 }
