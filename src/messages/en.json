@@ -571,6 +571,13 @@
     "overview": "{amount} paid this month from {count, plural, one {# visit} other {# visits}}.",
     "overviewLink": "See income"
   },
+  "dataExport": {
+    "title": "Your data",
+    "hint": "Download your records as spreadsheets that open in Excel or Google Sheets. They are yours to keep or take elsewhere. Each download is noted in the activity log.",
+    "customers": "Customers",
+    "bookings": "Bookings",
+    "services": "Services"
+  },
   "team": {
     "title": "Team",
     "subtitle": "The people who work here. Each stylist sets out her own services and hours with you.",
@@ -657,7 +664,8 @@
       "customer_split": "Split a customer record",
       "invitation_created": "Made an invitation link",
       "invitation_revoked": "Stopped an invitation link",
-      "membership_joined": "Joined the team"
+      "membership_joined": "Joined the team",
+      "data_exported": "Downloaded data"
     },
     "changed": "Changed: {fields}",
     "fields": {
@@ -685,7 +693,8 @@
       "paymentMethod": "payment method",
       "dateOfBirth": "date of birth",
       "allergies": "allergies",
-      "email": "email"
+      "email": "email",
+      "kind": "what"
     }
   },
   "admin": {

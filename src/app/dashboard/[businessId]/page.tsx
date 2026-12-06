@@ -27,6 +27,8 @@ async function Overview({ params }: { params: Promise<{ businessId: string }> })
   // Null for those who may not see income (front desk).
   const income = await getIncome(scope, monthOf(localDateOf(now, timeZone)));
   const tIncome = await getTranslations("income");
+  const tExport = await getTranslations("dataExport");
+  const isOwner = scope.actor.role === "owner";
 
   return (
     <div className="space-y-6">
@@ -83,6 +85,21 @@ async function Overview({ params }: { params: Promise<{ businessId: string }> })
           <p className="text-sm text-muted">{t("bookingLinkMissing")}</p>
         )}
       </section>
+
+      {isOwner ? (
+        <section className="space-y-3">
+          <h2 className="title-sm">{tExport("title")}</h2>
+          <p className="text-sm text-muted">{tExport("hint")}</p>
+          <div className="flex flex-wrap gap-2">
+            {(["customers", "bookings", "services"] as const).map((kind) => (
+              // A plain link: the browser downloads the file.
+              <a key={kind} href={`/dashboard/${businessId}/export/${kind}`} className="btn btn-quiet btn-small" download>
+                {tExport(kind)}
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }
