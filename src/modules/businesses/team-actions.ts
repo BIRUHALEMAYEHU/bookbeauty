@@ -32,6 +32,8 @@ async function scopeFor(businessId: string) {
 }
 
 export async function createInvitationAction(businessId: string) {
+  // TEMPORARY (9 Dec 2026): shows whether the button's request reaches the server at all.
+  console.info("[team-action] invite pressed");
   const scope = await scopeFor(businessId);
   const result = scope ? await createInvitation(scope) : { ok: false as const, error: "forbidden" };
   // The link is shown once, on the next page: only its hash is stored.
