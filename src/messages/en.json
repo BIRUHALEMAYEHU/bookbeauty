@@ -309,7 +309,8 @@
     },
     "telegramHint": "Get your reminder and any changes to this booking on Telegram.",
     "telegramButton": "Get reminders on Telegram",
-    "telegramLinked": "Your reminder and any changes will come on Telegram."
+    "telegramLinked": "Your reminder and any changes will come on Telegram.",
+    "privacyNotice": "{business} and the professionals who serve you keep these details to look after your bookings, and may keep them after this visit. We send you messages only about your bookings."
   },
   "pageSettings": {
     "title": "Your public page",

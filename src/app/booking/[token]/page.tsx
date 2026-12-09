@@ -94,6 +94,7 @@ export default async function BookingPage({
               <DetailsForm
                 token={token}
                 atClientPlace={booking.atClientPlace}
+                businessName={booking.businessName}
                 botCheckSiteKey={turnstileSiteKey()}
               />
             </ClientText>

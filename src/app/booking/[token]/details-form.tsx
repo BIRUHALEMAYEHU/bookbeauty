@@ -10,10 +10,12 @@ const initial: DetailsFormState = {};
 export function DetailsForm({
   token,
   atClientPlace,
+  businessName,
   botCheckSiteKey,
 }: {
   token: string;
   atClientPlace: boolean;
+  businessName: string;
   botCheckSiteKey: string | null;
 }) {
   const t = useTranslations("booking");
@@ -71,6 +73,8 @@ export function DetailsForm({
       <button type="submit" disabled={pending} className="btn btn-primary w-full">
         {pending ? t("submitting") : t("submit")}
       </button>
+      {/* Playbook 12.3. The final wording comes with the privacy policy (Chapter 25). */}
+      <p className="text-xs text-muted">{t("privacyNotice", { business: businessName })}</p>
     </form>
   );
 }
