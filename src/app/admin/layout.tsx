@@ -21,6 +21,9 @@ async function AdminHeader() {
           <Link href="/admin/users" className="link">
             {t("nav.users")}
           </Link>
+          <Link href="/admin/messages" className="link">
+            {t("nav.messages")}
+          </Link>
           <a href={appUrl("/account")} className="link">
             {t("nav.exit")}
           </a>

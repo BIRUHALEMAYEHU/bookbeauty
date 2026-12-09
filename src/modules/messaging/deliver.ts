@@ -13,6 +13,7 @@ import {
 } from "@/db/schema";
 import { sendEmail } from "@/integrations/email";
 import { sendTelegramMessage } from "@/integrations/telegram";
+import { alertMessageFailed } from "./alert";
 import { BUSINESS_KINDS, composeEmail, type BookingFacts } from "./compose";
 import { customerTarget, staffTargets } from "./recipients";
 import { markChatBlocked } from "./telegram";
@@ -200,6 +201,7 @@ async function deliverOne(message: Message, now: Date) {
           },
       now,
     );
+    if (giveUp) await alertMessageFailed(now);
   }
 }
 

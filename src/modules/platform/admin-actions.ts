@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { adminAreaIsHere, getSessionUser } from "@/modules/identity/session";
 import { moveBusinessToFreePlan, recordSubscriptionPayment, setUserStatus } from "./admin";
 import { isPlatformAdmin } from "./admins";
+import { retryFailedMessage } from "./message-health";
 
 /** Every admin action re-checks the caller; hiding the screens is not protection. */
 async function requireAdmin() {
@@ -31,6 +32,12 @@ export async function moveToFreeAction(businessId: string) {
   const admin = await requireAdmin();
   const ok = await moveBusinessToFreePlan(admin.id, businessId);
   redirect(`/admin/businesses/${businessId}?notice=${ok ? "moved_to_free" : "not_found"}`);
+}
+
+export async function retryMessageAction(messageId: string) {
+  const admin = await requireAdmin();
+  const ok = await retryFailedMessage(admin.id, messageId);
+  redirect(`/admin/messages?notice=${ok ? "message_retried" : "not_found"}`);
 }
 
 export async function setUserStatusAction(userId: string, status: "active" | "suspended") {
