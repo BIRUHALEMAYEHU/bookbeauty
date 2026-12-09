@@ -37,6 +37,34 @@ export function readHostConfig(env: Env = process.env): HostConfig {
   return { app, site: origin(env.SITE_URL, app), admin: origin(env.ADMIN_URL, app) };
 }
 
+const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+
+/** True for an address only the server itself can be reached at. */
+export function isLoopback(host: string | null | undefined): boolean {
+  return LOOPBACK.test((host ?? "").trim());
+}
+
+/**
+ * The address a request was really made to. Usually the Host header. But
+ * when the server calls itself (Next.js does, to render the page an action
+ * redirects to), the request goes to localhost and Host says "localhost";
+ * the original address then travels in X-Forwarded-Host. That header is
+ * trusted only on loopback requests: anything from outside arrives through
+ * the host's router with the public address in Host, so it cannot pose as
+ * an internal call.
+ */
+export function requestHost(
+  host: string | null | undefined,
+  forwardedHost: string | null | undefined,
+): string | null {
+  const own = (host ?? "").trim();
+  if (isLoopback(own)) {
+    const original = (forwardedHost ?? "").split(",")[0]?.trim();
+    if (original) return original;
+  }
+  return own || null;
+}
+
 /** The areas a request's Host header is allowed to serve. Empty for an unknown host. */
 export function areasForHost(host: string | null | undefined, config: HostConfig): Area[] {
   const name = (host ?? "").trim().toLowerCase();
@@ -106,6 +134,10 @@ export function decideRoute(
     action: "redirect" as const,
     to: `${config[area]}${path}${path === pathname ? search : ""}`,
   });
+
+  // The server calling itself with no forwarded address: let it through.
+  // Redirecting it to a public address would make fetch drop its cookies.
+  if (isLoopback(host)) return CONTINUE;
 
   // An address we do not recognise (for example the host's default domain):
   // send public and app pages to their real address; the admin area stays hidden.

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decideRoute, readHostConfig } from "@/lib/hosts";
+import { decideRoute, readHostConfig, requestHost } from "@/lib/hosts";
 
 /**
  * Sends each request to the address that serves it (D108, D109): public
@@ -10,7 +10,7 @@ import { decideRoute, readHostConfig } from "@/lib/hosts";
  */
 export function proxy(request: NextRequest) {
   const decision = decideRoute(
-    request.headers.get("host"),
+    requestHost(request.headers.get("host"), request.headers.get("x-forwarded-host")),
     request.nextUrl.pathname,
     request.nextUrl.search,
     readHostConfig(),

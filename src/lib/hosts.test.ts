@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { areaForPath, areasForHost, decideRoute, readHostConfig, type HostConfig } from "./hosts";
+import {
+  areaForPath,
+  areasForHost,
+  decideRoute,
+  isLoopback,
+  readHostConfig,
+  requestHost,
+  type HostConfig,
+} from "./hosts";
 
 const split: HostConfig = {
   site: "https://teamflow.cyou",
@@ -128,5 +136,30 @@ describe("admin sharing the app address", () => {
     const config: HostConfig = { ...split, admin: split.app };
     expect(decideRoute(APP, "/admin", "", config)).toEqual(cont);
     expect(decideRoute(SITE, "/admin", "", config)).toEqual(notFound);
+  });
+});
+
+describe("the server calling itself", () => {
+  // Next.js renders the page an action redirects to by fetching it from localhost,
+  // which puts "localhost" in Host and the real address in X-Forwarded-Host.
+  it("uses the forwarded address for a call to localhost", () => {
+    expect(requestHost("localhost:10000", APP)).toBe(APP);
+    expect(requestHost("127.0.0.1:3000", `${ADMIN}, proxy.example`)).toBe(ADMIN);
+    expect(requestHost("[::1]:10000", APP)).toBe(APP);
+  });
+
+  it("never lets an outside request claim another address", () => {
+    expect(requestHost(APP, ADMIN)).toBe(APP);
+    expect(requestHost(SITE, APP)).toBe(SITE);
+    expect(requestHost("evil.example", ADMIN)).toBe("evil.example");
+  });
+
+  it("lets a call to localhost through instead of redirecting it, which would drop its cookies", () => {
+    expect(go("localhost:10000", "/dashboard/x/team", "?invite=abc")).toEqual(cont);
+    expect(isLoopback("localhost")).toBe(true);
+    expect(isLoopback("app.teamflow.cyou")).toBe(false);
+    // With the forwarded address, the usual rules apply.
+    expect(go(requestHost("localhost:10000", APP)!, "/dashboard/x/team")).toEqual(cont);
+    expect(go(requestHost("localhost:10000", APP)!, "/admin")).toEqual(notFound);
   });
 });

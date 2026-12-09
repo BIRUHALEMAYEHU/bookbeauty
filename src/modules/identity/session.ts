@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { db } from "@/db/client";
 import { sessions, users, type User } from "@/db/schema";
 import { hosts } from "@/env";
-import { adminIsSeparate, areasForHost } from "@/lib/hosts";
+import { adminIsSeparate, areasForHost, requestHost } from "@/lib/hosts";
 import { generateToken, hashToken } from "@/lib/tokens";
 import { isPlatformAdmin } from "@/modules/platform/admins";
 
@@ -27,17 +27,23 @@ const LIFETIME_MS: Record<SessionAudience, number> = {
 
 export const SESSION_COOKIE = COOKIE.app;
 
+/** The address this request was made to, including when the server calls itself. */
+async function thisRequestHost() {
+  const h = await headers();
+  return requestHost(h.get("host"), h.get("x-forwarded-host"));
+}
+
 /** The audience of the address this request arrived at. */
 export async function currentAudience(): Promise<SessionAudience> {
   if (!adminIsSeparate(hosts)) return "app";
-  const here = areasForHost((await headers()).get("host"), hosts);
+  const here = areasForHost(await thisRequestHost(), hosts);
   return here.includes("admin") && !here.includes("app") ? "admin" : "app";
 }
 
 /** Whether this address may show the admin area at all. */
 export async function adminAreaIsHere(): Promise<boolean> {
   if (!adminIsSeparate(hosts)) return true;
-  return areasForHost((await headers()).get("host"), hosts).includes("admin");
+  return areasForHost(await thisRequestHost(), hosts).includes("admin");
 }
 
 type Meta = { ipAddress?: string | null; userAgent?: string | null };
