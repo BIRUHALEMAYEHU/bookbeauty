@@ -1,5 +1,4 @@
 import "server-only";
-import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
@@ -16,20 +15,7 @@ const businessIdSchema = z.uuid();
  */
 export const currentScope = cache(async (businessId: string) => {
   const user = await getSessionUser();
-  if (!user) {
-    // TEMPORARY (9 Dec 2026): shows which dashboard page sends someone to log in, and why.
-    const h = await headers();
-    console.warn(
-      "[dashboard] no session, to login",
-      JSON.stringify({
-        host: h.get("host"),
-        action: Boolean(h.get("next-action")),
-        rsc: h.get("rsc"),
-        cookies: (await cookies()).getAll().map((cookie) => cookie.name),
-      }),
-    );
-    redirect("/login");
-  }
+  if (!user) redirect("/login");
 
   if (!businessIdSchema.safeParse(businessId).success) notFound();
   const scope = await forBusiness(businessId, user.id);
