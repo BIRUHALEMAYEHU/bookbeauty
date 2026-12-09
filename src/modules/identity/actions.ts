@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { clientIp } from "@/lib/client-ip";
 import { TURNSTILE_FIELD, verifyTurnstileToken } from "@/modules/abuse/turnstile";
 import { loginWithEmail, signupWithEmail } from "./email-auth";
 import { sendVerificationEmail } from "./email-verification";
@@ -14,7 +15,7 @@ import type { TelegramAuthPayload } from "./telegram";
 async function requestMeta() {
   const h = await headers();
   return {
-    ipAddress: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    ipAddress: clientIp(h.get("x-forwarded-for")) || null,
     userAgent: h.get("user-agent"),
   };
 }

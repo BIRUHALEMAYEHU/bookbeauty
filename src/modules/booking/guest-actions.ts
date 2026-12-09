@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { clientIp } from "@/lib/client-ip";
 import { normalisePhone } from "@/lib/phone";
 import { consumeRateLimit, RATE_LIMITS } from "@/modules/abuse/rate-limit";
 import { TURNSTILE_FIELD, verifyTurnstileToken } from "@/modules/abuse/turnstile";
@@ -16,9 +17,9 @@ import {
 
 /** What customers do themselves, with no account (F15). */
 
-async function clientIp() {
+async function requestIp() {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  return clientIp(h.get("x-forwarded-for"));
 }
 
 /** Only ever send her back to a page of ours. */
@@ -41,7 +42,7 @@ export async function holdTimeAction(formData: FormData) {
   );
   if (!context || Number.isNaN(startsAt.getTime())) redirect(withNotice(back, "taken"));
 
-  const limit = await consumeRateLimit(RATE_LIMITS.bookingHoldIp(await clientIp()));
+  const limit = await consumeRateLimit(RATE_LIMITS.bookingHoldIp(await requestIp()));
   if (!limit.ok) redirect(withNotice(back, "slow_down"));
 
   const result = await holdSlot(context, {
@@ -72,7 +73,7 @@ export async function submitDetailsAction(
   const values = Object.fromEntries(
     DETAIL_FIELDS.map((name) => [name, String(formData.get(name) ?? "")]),
   );
-  const ip = await clientIp();
+  const ip = await requestIp();
   const botToken = formData.get(TURNSTILE_FIELD);
   if (!(await verifyTurnstileToken(typeof botToken === "string" ? botToken : null, ip || null))) {
     return { error: "bot_check_failed", values };

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 import { finishGoogleLogin, loginOrigin } from "@/modules/identity/google";
 
 export async function GET(request: Request) {
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   }
 
   const result = await finishGoogleLogin(code, state, {
-    ipAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    ipAddress: clientIp(request.headers.get("x-forwarded-for")) || null,
     userAgent: request.headers.get("user-agent"),
   });
 
