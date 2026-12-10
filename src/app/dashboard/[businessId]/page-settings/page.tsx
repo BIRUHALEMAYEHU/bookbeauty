@@ -4,7 +4,9 @@ import { getTranslations } from "next-intl/server";
 import { siteUrl } from "@/env";
 import { getBusinessPageSettings } from "@/modules/businesses/page-settings";
 import { listHats } from "@/modules/businesses/queries";
+import { Icon } from "@/app/icons";
 import { currentScope } from "../current-scope";
+import { PageHeader } from "../page-header";
 import { PageSettingsForm } from "./page-settings-form";
 
 async function Settings({ params }: { params: Promise<{ businessId: string }> }) {
@@ -17,19 +19,18 @@ async function Settings({ params }: { params: Promise<{ businessId: string }> })
   const publicPath = hats.find((hat) => hat.businessId === businessId)?.publicPath ?? null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div className="space-y-1">
-          <h1 className="title">{t("title")}</h1>
-          <p className="text-sm text-muted">{t("subtitle")}</p>
-        </div>
-        {publicPath ? (
-          <a href={siteUrl(publicPath)} className="link text-sm">
-            {t("view")}
-          </a>
-        ) : null}
+    <div className="max-w-xl space-y-6">
+      <PageHeader title={t("title")} lede={t("subtitle")} />
+      {publicPath ? (
+        <a href={siteUrl(publicPath)} className="panel row font-semibold text-primary">
+          <Icon name="external" />
+          <span className="flex-1">{t("view")}</span>
+          <Icon name="chevron" className="text-faint" />
+        </a>
+      ) : null}
+      <div className="panel panel-pad">
+        <PageSettingsForm businessId={businessId} values={values} />
       </div>
-      <PageSettingsForm businessId={businessId} values={values} />
     </div>
   );
 }

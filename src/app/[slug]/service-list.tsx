@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Icon } from "@/app/icons";
 import { formatDuration } from "@/lib/duration";
 import { formatMoney } from "@/lib/money";
 import type { PublicService } from "@/modules/public/pages";
 
-/** What can be booked, with its length and price, before the customer commits to anything (Section 8.2). */
+/**
+ * What can be booked, with its length and price, before the customer commits
+ * to anything (Section 8.2). The whole row is the button: one tap to book.
+ */
 export async function ServiceList({
   services,
   bookPath,
@@ -17,40 +21,36 @@ export async function ServiceList({
   const tCommon = await getTranslations("common");
 
   return (
-    <ul className="divide-y divide-line">
+    <ul className="panel rows">
       {services.map((service) => {
         const money = (amount: number) => formatMoney({ amount, currency: service.currency });
+        const homeOnly = service.priceStudio === null;
+        const price = homeOnly ? service.priceClientPlace : service.priceStudio;
         return (
-          <li key={service.id} className="flex items-start justify-between gap-4 py-3">
-            <div className="min-w-0 space-y-0.5">
-              <p className="font-semibold">{service.name}</p>
-              <p className="text-sm text-muted">
-                {formatDuration(service.durationMinutes, tCommon)}
-              </p>
-              {service.description ? (
-                <p className="whitespace-pre-line text-sm text-muted">{service.description}</p>
-              ) : null}
-            </div>
-            <div className="flex flex-none flex-col items-end gap-1 text-right">
-              {service.priceStudio !== null ? (
-                <p className="font-bold tabular-nums">{money(service.priceStudio)}</p>
-              ) : null}
-              {service.priceClientPlace !== null ? (
-                service.priceStudio === null ? (
-                  <>
-                    <p className="font-bold tabular-nums">{money(service.priceClientPlace)}</p>
-                    <p className="text-sm text-muted">{t("homeVisitOnly")}</p>
-                  </>
-                ) : (
-                  <p className="text-sm text-muted tabular-nums">
-                    {t("homeVisitAlso", { price: money(service.priceClientPlace) })}
-                  </p>
-                )
-              ) : null}
-              <Link href={`${bookPath}/${service.id}`} className="btn btn-primary btn-small mt-1">
-                {t("book")}
-              </Link>
-            </div>
+          <li key={service.id}>
+            <Link href={`${bookPath}/${service.id}`} className="row items-start py-4">
+              <span className="min-w-0 flex-1 space-y-0.5">
+                <span className="block font-semibold">{service.name}</span>
+                <span className="block text-sm text-muted">
+                  {formatDuration(service.durationMinutes, tCommon)}
+                  {homeOnly
+                    ? `, ${t("homeVisitOnly").toLowerCase()}`
+                    : service.priceClientPlace !== null
+                      ? `, ${t("homeVisitAlso", { price: money(service.priceClientPlace) })}`
+                      : ""}
+                </span>
+                {service.description ? (
+                  <span className="block whitespace-pre-line pt-1 text-sm text-muted">{service.description}</span>
+                ) : null}
+              </span>
+              <span className="flex flex-none items-center gap-2">
+                {price !== null ? <span className="num font-semibold">{money(price)}</span> : null}
+                <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
+                  <Icon name="chevron" width={18} height={18} strokeWidth={2.25} />
+                  <span className="sr-only">{t("book")}</span>
+                </span>
+              </span>
+            </Link>
           </li>
         );
       })}

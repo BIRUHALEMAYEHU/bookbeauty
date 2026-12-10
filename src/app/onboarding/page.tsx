@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { Icon } from "@/app/icons";
 import { getIndependentPractice, listHats } from "@/modules/businesses/queries";
 import { getSessionUser } from "@/modules/identity/session";
 
@@ -29,50 +30,50 @@ async function OnboardingBody() {
         </p>
       </div>
 
-      <ul className="space-y-3">
+      <ul className="panel rows">
         <li>
           {practice ? (
-            <div className="rounded-md border border-line px-4 py-3 text-muted">
-              <span className="block font-medium">{t("independentTitle")}</span>
-              <span className="mt-1 block text-sm">
-                {t("independentExists")}{" "}
-                <Link href={`/dashboard/${practice.id}`} className="link">
-                  {t("independentOpen")}
-                </Link>
+            <div className="row items-start text-muted">
+              <Icon name="user" className="mt-0.5 flex-none" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t("independentTitle")}</span>
+                <span className="mt-0.5 block text-sm">
+                  {t("independentExists")}{" "}
+                  <Link href={`/dashboard/${practice.id}`} className="link">
+                    {t("independentOpen")}
+                  </Link>
+                </span>
               </span>
             </div>
           ) : (
-            <Link
-              href="/onboarding/independent"
-              className="block rounded-md border border-line-strong px-4 py-3 hover:border-ink"
-            >
-              <span className="block font-medium">{t("independentTitle")}</span>
-              <span className="mt-1 block text-sm text-muted">
-                {t("independentBody")}
+            <Link href="/onboarding/independent" className="row items-start">
+              <Icon name="user" className="mt-0.5 flex-none text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t("independentTitle")}</span>
+                <span className="mt-0.5 block text-sm text-muted">{t("independentBody")}</span>
               </span>
+              <Icon name="chevron" className="mt-0.5 flex-none text-faint" />
             </Link>
           )}
         </li>
         <li>
-          <Link
-            href="/onboarding/salon"
-            className="block rounded-md border border-line-strong px-4 py-3 hover:border-ink"
-          >
-            <span className="block font-medium">{t("salonTitle")}</span>
-            <span className="mt-1 block text-sm text-muted">
-              {t("salonBody")}
+          <Link href="/onboarding/salon" className="row items-start">
+            <Icon name="scissors" className="mt-0.5 flex-none text-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t("salonTitle")}</span>
+              <span className="mt-0.5 block text-sm text-muted">{t("salonBody")}</span>
             </span>
+            <Icon name="chevron" className="mt-0.5 flex-none text-faint" />
           </Link>
         </li>
         <li>
-          <Link
-            href="/onboarding/employee"
-            className="block rounded-md border border-line-strong px-4 py-3 hover:border-ink"
-          >
-            <span className="block font-medium">{t("employeeTitle")}</span>
-            <span className="mt-1 block text-sm text-muted">
-              {t("employeeBody")}
+          <Link href="/onboarding/employee" className="row items-start">
+            <Icon name="team" className="mt-0.5 flex-none text-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t("employeeTitle")}</span>
+              <span className="mt-0.5 block text-sm text-muted">{t("employeeBody")}</span>
             </span>
+            <Icon name="chevron" className="mt-0.5 flex-none text-faint" />
           </Link>
         </li>
       </ul>
@@ -90,7 +91,7 @@ async function OnboardingBody() {
 
 export default function OnboardingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-6">
+    <main className="auth-card">
       <Suspense fallback={<p className="text-sm text-muted">…</p>}>
         <OnboardingBody />
       </Suspense>

@@ -107,7 +107,8 @@
     "newLink": "Your calendar link",
     "shownOnce": "Add it now: it is shown only this once. Anyone with the link can see your bookings, so keep it to yourself.",
     "addApple": "Add to Apple Calendar",
-    "google": "Google Calendar: on a computer, open Other calendars, choose From URL and paste the link."
+    "google": "Google Calendar: on a computer, open Other calendars, choose From URL and paste the link.",
+    "onBadge": "On"
   },
   "onboarding": {
     "title": "How will you use Book?",
@@ -217,7 +218,6 @@
     "bookingLinkHint": "Put this link in your Instagram or TikTok bio. Customers book from it with just their name and phone number.",
     "bookingLinkMissing": "This place has no public address yet.",
     "nav": {
-      "overview": "Overview",
       "bookings": "Bookings",
       "customers": "Customers",
       "income": "Income",
@@ -225,10 +225,17 @@
       "hours": "Hours",
       "team": "Team",
       "page": "Public page",
-      "activity": "Activity log"
+      "activity": "Activity log",
+      "label": "Main menu",
+      "today": "Today",
+      "more": "More",
+      "groupBusiness": "Your business",
+      "groupRecords": "Money and records",
+      "groupYou": "You"
     },
     "viewPage": "View your page",
-    "editPage": "Edit your page"
+    "editPage": "Edit your page",
+    "switchTo": "Switch to {name}"
   },
   "public": {
     "about": "About",
@@ -237,15 +244,17 @@
     "contact": "Contact",
     "team": "Our team",
     "whereToBook": "Where to book {name}",
-    "ownPractice": "Own practice",
     "services": "Services",
     "homeVisitOnly": "At your place",
     "homeVisitAlso": "{price} at your place",
-    "book": "Book"
+    "book": "Book",
+    "call": "Call",
+    "chooseService": "Choose a service",
+    "noServices": "Nothing to book online yet.",
+    "alsoAt": "{name} also works at"
   },
   "booking": {
     "pickTitle": "Pick a time",
-    "backTo": "Back to {name}",
     "where": "Where",
     "atStudio": "At the salon",
     "atStudioSolo": "At her place",
@@ -256,7 +265,6 @@
     "earlier": "Earlier days",
     "later": "Later days",
     "time": "Time",
-    "timesFor": "Times on {date}",
     "noTimesDay": "No times left on this day. Try another day.",
     "noTimesAtAll": "No times are open on these days.",
     "notBookable": "This service cannot be booked online yet. Call to book.",
@@ -310,7 +318,20 @@
     "telegramHint": "Get your reminder and any changes to this booking on Telegram.",
     "telegramButton": "Get reminders on Telegram",
     "telegramLinked": "Your reminder and any changes will come on Telegram.",
-    "privacyNotice": "{business} and the professionals who serve you keep these details to look after your bookings, and may keep them after this visit. We send you messages only about your bookings."
+    "privacyNotice": "{business} and the professionals who serve you keep these details to look after your bookings, and may keep them after this visit. We send you messages only about your bookings.",
+    "stepTime": "Pick a time",
+    "stepDetails": "Your details",
+    "stepOf": "Step {step} of {total}",
+    "periods": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "summaryWhen": "When",
+    "summaryLength": "How long",
+    "summaryWho": "With whom",
+    "summaryWhere": "Where",
+    "cancelConfirm": "Yes, cancel my booking"
   },
   "pageSettings": {
     "title": "Your public page",
@@ -385,7 +406,8 @@
       "price_invalid": "Enter the price as a number, for example 800 or 1250.50.",
       "provider_invalid": "One of the people chosen is no longer on the team. Reload the page and try again.",
       "not_found": "This service no longer exists."
-    }
+    },
+    "editNamed": "Change {name}"
   },
   "hours": {
     "title": "Hours",
@@ -448,19 +470,17 @@
   },
   "bookings": {
     "title": "Bookings",
-    "subtitle": "Requests waiting for you, today's visits, and what is coming up.",
-    "subtitleOwn": "Your requests, today's visits and what is coming up.",
-    "pendingTitle": "Waiting for approval ({count})",
-    "pendingHint": "The time is kept for the customer until you answer. Call her first if you wish.",
-    "upcomingTitle": "Coming up",
+    "subtitle": "Tap a booking to see the details, call the customer, or close the visit.",
+    "subtitleOwn": "Your bookings. Tap one to see the details or close the visit.",
+    "pendingTitle": "{count, plural, one {Waiting for your answer} other {Waiting for your answer (#)}}",
+    "pendingHint": "The time is kept for the customer until you answer.",
     "empty": "No bookings yet. Share your booking link so customers can book.",
-    "emptyUpcoming": "Nothing coming up.",
     "approve": "Approve",
     "decline": "Decline",
     "declineConfirm": "Yes, decline",
     "cancel": "Cancel booking",
     "cancelConfirm": "Yes, cancel it",
-    "cancelWarning": "The customer will see this on her booking page. No message is sent yet, so call her.",
+    "cancelWarning": "The customer is told by message and on her booking page.",
     "with": "With {name}",
     "withPicked": "With {name} (picked for \"Any available\")",
     "atClientPlace": "At the customer's place: {address}",
@@ -473,8 +493,6 @@
     "modeManual": "I approve each booking",
     "modeHint": "With approval on, a new booking keeps its time but is only confirmed when you approve it.",
     "modeSave": "Save",
-    "overviewPending": "{count, plural, one {# booking is} other {# bookings are}} waiting for your approval.",
-    "overviewOpen": "Open bookings",
     "notices": {
       "forbidden": "You do not have permission to change that booking.",
       "not_found": "That booking no longer exists.",
@@ -485,8 +503,8 @@
     },
     "todayTitle": "Today",
     "todayEmpty": "No visits today.",
-    "unfinishedTitle": "Not finished ({count})",
-    "unfinishedHint": "Past visits still waiting to be completed or marked as missed.",
+    "unfinishedTitle": "{count, plural, one {Not closed yet} other {Not closed yet (#)}}",
+    "unfinishedHint": "Past visits to complete, or to mark as missed.",
     "markArrived": "Arrived",
     "complete": "Complete",
     "completeTitle": "What did she pay?",
@@ -501,7 +519,12 @@
     "completeSave": "Complete visit",
     "noShow": "Didn't come",
     "noShowConfirm": "Yes, she didn't come",
-    "noShowWarning": "This is recorded on her customer record at this business."
+    "noShowWarning": "This is recorded on her customer record at this business.",
+    "tomorrow": "Tomorrow",
+    "dayCount": "{count, plural, =0 {} one {# visit} other {# visits}}",
+    "hasAllergies": "Allergies",
+    "homeVisit": "Home visit",
+    "openRecord": "Open her customer record"
   },
   "customers": {
     "title": "Customers",
@@ -563,7 +586,12 @@
       "invalid_input": "Check the form and try again.",
       "phone_invalid": "Enter an Ethiopian mobile number, for example 0911 23 45 67.",
       "nothing_to_split": "Tick at least one booking, but not all of them, to move."
-    }
+    },
+    "call": "Call {phone}",
+    "statVisits": "Visits",
+    "statSpent": "Spent",
+    "statLast": "Last visit",
+    "statNever": "Not yet"
   },
   "income": {
     "title": "Income",
@@ -589,7 +617,12 @@
     "hint": "Download your records as spreadsheets that open in Excel or Google Sheets. They are yours to keep or take elsewhere. Each download is noted in the activity log.",
     "customers": "Customers",
     "bookings": "Bookings",
-    "services": "Services"
+    "services": "Services",
+    "download": {
+      "customers": "Download customer list",
+      "bookings": "Download all bookings",
+      "services": "Download services and prices"
+    }
   },
   "team": {
     "title": "Team",
@@ -901,5 +934,39 @@
       "linked": "Done. Your reminders and any changes to your bookings at {business} will come here.",
       "expired": "This link has expired or was already used. Open your booking page and tap \"Get reminders on Telegram\" again."
     }
+  },
+  "today": {
+    "summary": "{count, plural, one {# visit today, {amount} expected.} other {# visits today, {amount} expected.}}",
+    "summaryNone": "Nothing booked today.",
+    "waiting": "{count, plural, one {A booking request is waiting for you.} other {# booking requests are waiting for you.}}",
+    "review": "Review",
+    "unfinished": "{count, plural, one {A past visit is not closed yet.} other {# past visits are not closed yet.}}",
+    "closeThem": "Close",
+    "setupTitle": "Three steps to your first booking",
+    "setup": {
+      "services": "Add your services",
+      "servicesHint": "What you do, how long it takes and the price.",
+      "hours": "Set your hours",
+      "hoursHint": "The days and times customers can book you.",
+      "share": "Share your booking link",
+      "shareHint": "Put it in your Instagram, TikTok or Telegram bio."
+    },
+    "visitsTitle": "Today's visits",
+    "seeAll": "All bookings",
+    "empty": "No visits today. New bookings appear here as they come in.",
+    "with": "with {name}",
+    "statusWaiting": "Waiting for you",
+    "hasAllergies": "Has allergies",
+    "comingTitle": "Coming up",
+    "monthTitle": "This month",
+    "monthVisits": "{count, plural, =0 {No completed visits yet} one {# completed visit} other {# completed visits}}",
+    "linkTitle": "Your booking link",
+    "linkMessage": "Book with {business} here:",
+    "linkHint": "Customers book from it with just their name and phone number.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share",
+    "telegram": "Send on Telegram",
+    "viewPage": "Open your page"
   }
 }

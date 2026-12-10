@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { listServiceProviderChoices } from "@/modules/catalog/services";
 import { currentScope } from "../../current-scope";
+import { PageHeader } from "../../page-header";
 import { serviceFormChoices } from "../form-choices";
 import { ServiceForm } from "../service-form";
 
@@ -20,7 +21,8 @@ async function NewService({ params }: { params: Promise<{ businessId: string }> 
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="title">{t("newTitle")}</h1>
+      <PageHeader title={t("newTitle")} back={{ href: `/dashboard/${businessId}/services`, label: t("title") }} />
+      <div className="panel panel-pad">
       <ServiceForm
         businessId={businessId}
         serviceId={null}
@@ -40,6 +42,7 @@ async function NewService({ params }: { params: Promise<{ businessId: string }> 
         buffers={choices.buffers}
         providers={providers.map(({ membershipId, displayName }) => ({ membershipId, displayName }))}
       />
+      </div>
     </div>
   );
 }

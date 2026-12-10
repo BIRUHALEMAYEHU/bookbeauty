@@ -24,7 +24,7 @@ async function SalonBody() {
 
 export default function SalonOnboardingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-6">
+    <main className="auth-card">
       <Suspense fallback={<p className="text-sm text-muted">…</p>}>
         <SalonBody />
       </Suspense>

@@ -6,7 +6,7 @@ export default async function ForgotPasswordPage() {
   const t = await getTranslations("auth");
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
+    <main className="auth-card">
       <div className="space-y-1">
         <h1 className="title">{t("forgotTitle")}</h1>
         <p className="text-sm text-muted">{t("forgotSubtitle")}</p>

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { archiveServiceAction, restoreServiceAction } from "@/modules/catalog/actions";
 import { getService, listServiceProviderChoices } from "@/modules/catalog/services";
 import { currentScope } from "../../current-scope";
+import { PageHeader } from "../../page-header";
 import { serviceFormChoices } from "../form-choices";
 import { ServiceForm } from "../service-form";
 
@@ -34,8 +35,9 @@ async function EditService({
   const archived = service.status === "archived";
 
   return (
-    <div className="max-w-xl space-y-8">
-      <h1 className="title">{t("editTitle")}</h1>
+    <div className="max-w-xl space-y-6">
+      <PageHeader title={service.name} back={{ href: `/dashboard/${businessId}/services`, label: t("title") }} />
+      <div className="panel panel-pad">
       <ServiceForm
         businessId={businessId}
         serviceId={service.id}
@@ -54,8 +56,9 @@ async function EditService({
         buffers={choices.buffers}
         providers={providers.map(({ membershipId, displayName }) => ({ membershipId, displayName }))}
       />
+      </div>
 
-      <section className="space-y-2 border-t border-line pt-5">
+      <section className="space-y-2 px-1">
         <form
           action={(archived ? restoreServiceAction : archiveServiceAction).bind(
             null,
@@ -63,7 +66,7 @@ async function EditService({
             service.id,
           )}
         >
-          <button type="submit" className="btn btn-quiet btn-small">
+          <button type="submit" className={`btn btn-small ${archived ? "btn-quiet" : "btn-danger"}`}>
             {archived ? t("restore") : t("archive")}
           </button>
         </form>

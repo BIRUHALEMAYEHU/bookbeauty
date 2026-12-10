@@ -3,6 +3,7 @@ import {
   addDays,
   formatDate,
   formatDateTime,
+  formatDayHeading,
   formatTime,
   formatTimeOfDay,
   isLocalDate,
@@ -82,6 +83,13 @@ describe("formatDate", () => {
     expect(formatDate(nineAmInAddis)).toBe("Tue, 27 Oct 2026");
     // 22:00 UTC on the 26th is already the 27th in Addis Ababa.
     expect(formatDate(new Date("2026-10-26T22:00:00Z"))).toBe("Tue, 27 Oct 2026");
+  });
+});
+
+describe("formatDayHeading", () => {
+  it("names the whole day, on the local clock", () => {
+    expect(formatDayHeading(nineAmInAddis)).toBe("Tuesday 27 October");
+    expect(formatDayHeading(new Date("2026-10-26T22:00:00Z"))).toBe("Tuesday 27 October");
   });
 });
 

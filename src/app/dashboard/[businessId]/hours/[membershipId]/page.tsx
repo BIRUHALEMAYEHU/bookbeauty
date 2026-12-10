@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -9,7 +8,9 @@ import {
   listSchedulableMembers,
   listUpcomingExceptions,
 } from "@/modules/availability/hours";
+import { Icon } from "@/app/icons";
 import { currentScope } from "../../current-scope";
+import { PageHeader } from "../../page-header";
 import { ExceptionForm, WeeklyHoursForm } from "../hours-forms";
 import { describePeriod, weekdayNames } from "../wording";
 
@@ -44,53 +45,53 @@ async function MemberHours({
 
   return (
     <div className="max-w-xl space-y-8">
-      <div className="space-y-2">
-        <Link href={`/dashboard/${businessId}/hours`} className="link text-sm">
-          {t("back")}
-        </Link>
-        <h1 className="title">
-          {solo ? t("weekTitle") : t("weekTitleFor", { name: member.displayName })}
-        </h1>
-      </div>
-
-      <WeeklyHoursForm
-        businessId={businessId}
-        membershipId={membershipId}
-        shifts={shifts}
-        dayNames={dayNames}
+      <PageHeader
+        title={solo ? t("weekTitle") : t("weekTitleFor", { name: member.displayName })}
+        back={{ href: `/dashboard/${businessId}/hours`, label: t("title") }}
       />
 
-      <section className="space-y-3">
-        <h2 className="title-sm">{t("exceptionsTitle")}</h2>
-        {exceptionLines.length === 0 ? (
-          <p className="text-sm text-muted">{t("exceptionsEmpty")}</p>
-        ) : (
-          <ul className="divide-y divide-line border-y border-line">
-            {exceptionLines.map(({ exception, when }) => (
-              <li key={exception.id} className="flex items-center justify-between gap-3 py-3">
+      <div className="panel panel-pad">
+        <WeeklyHoursForm businessId={businessId} membershipId={membershipId} shifts={shifts} dayNames={dayNames} />
+      </div>
+
+      <section className="space-y-2">
+        <h2 className="heading px-1">{t("exceptionsTitle")}</h2>
+        <div className="panel rows">
+          {exceptionLines.length === 0 ? (
+            <p className="row text-sm text-muted">{t("exceptionsEmpty")}</p>
+          ) : (
+            exceptionLines.map(({ exception, when }) => (
+              <div key={exception.id} className="row justify-between">
                 <div className="min-w-0">
-                  <p className="text-sm text-muted">
+                  <span className={`badge ${exception.kind === "time_off" ? "badge-off" : "badge-ok"}`}>
                     {exception.kind === "time_off" ? t("kindTimeOff") : t("kindExtraHours")}
-                  </p>
-                  <p className="font-semibold">{when}</p>
+                  </span>
+                  <p className="mt-1 font-semibold">{when}</p>
                   {exception.note ? <p className="text-sm text-muted">{exception.note}</p> : null}
                 </div>
-                <form
-                  action={removeExceptionAction.bind(null, businessId, membershipId, exception.id)}
-                >
+                <form action={removeExceptionAction.bind(null, businessId, membershipId, exception.id)}>
                   <button type="submit" className="btn btn-quiet btn-small">
                     {t("remove")}
                   </button>
                 </form>
-              </li>
-            ))}
-          </ul>
-        )}
-        <ExceptionForm
-          businessId={businessId}
-          membershipId={membershipId}
-          today={localDateOf(new Date(), business.timeZone)}
-        />
+              </div>
+            ))
+          )}
+          <details className="group">
+            <summary className="row cursor-pointer list-none font-semibold text-primary [&::-webkit-details-marker]:hidden">
+              <Icon name="plus" />
+              <span className="flex-1">{t("addException")}</span>
+              <Icon name="chevron" className="text-faint transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="px-[1.125rem] pb-5">
+              <ExceptionForm
+                businessId={businessId}
+                membershipId={membershipId}
+                today={localDateOf(new Date(), business.timeZone)}
+              />
+            </div>
+          </details>
+        </div>
       </section>
     </div>
   );

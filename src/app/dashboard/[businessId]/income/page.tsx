@@ -6,34 +6,45 @@ import { formatMoney } from "@/lib/money";
 import { formatDateTime, formatMonth, localDateOf } from "@/lib/time";
 import { PAYMENT_METHODS } from "@/modules/booking/manage";
 import { getIncome, isMonth, monthOf, shiftMonth, type IncomeLine } from "@/modules/income/income";
+import { Icon } from "@/app/icons";
 import { currentScope } from "../current-scope";
+import { PageHeader } from "../page-header";
 
+/** One way of splitting the month, each line with a bar for its share of the total. */
 async function Breakdown({
   title,
   lines,
   label,
   currency,
+  total,
 }: {
   title: string;
   lines: IncomeLine[];
   label: (line: IncomeLine) => string;
   currency: string;
+  total: number;
 }) {
   const t = await getTranslations("income");
   if (lines.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h2 className="title-sm">{title}</h2>
-      <ul className="divide-y divide-line border-y border-line">
+      <h2 className="heading px-1">{title}</h2>
+      <ul className="panel rows">
         {lines.map((line) => (
-          <li key={line.key} className="flex items-baseline justify-between gap-3 py-2.5">
-            <span className="min-w-0">
-              <span className="font-semibold">{label(line)}</span>
-              <span className="text-sm text-muted">{` ${t("visitCount", { count: line.visits })}`}</span>
-            </span>
-            <span className="flex-none font-semibold tabular-nums">
-              {formatMoney({ amount: line.amount, currency })}
-            </span>
+          <li key={line.key} className="space-y-2 px-[1.125rem] py-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0">
+                <span className="font-semibold">{label(line)}</span>
+                <span className="text-sm text-muted">{` ${t("visitCount", { count: line.visits })}`}</span>
+              </span>
+              <span className="num flex-none font-semibold">{formatMoney({ amount: line.amount, currency })}</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-wash" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${total > 0 ? Math.max(2, Math.round((line.amount / total) * 100)) : 0}%` }}
+              />
+            </div>
           </li>
         ))}
       </ul>
@@ -64,67 +75,83 @@ async function Income({
       ? tBookings(`methods.${key as (typeof PAYMENT_METHODS)[number]}`)
       : key;
   const monthHref = (value: string) => `/dashboard/${businessId}/income?month=${value}`;
-  const figures = [
-    { label: t("total"), value: money(report.total) },
-    { label: t("visits"), value: String(report.visits) },
-    { label: t("average"), value: report.visits ? money(report.average) : "–" },
-  ];
-
   return (
     <div className="space-y-8">
-      <div className="space-y-1">
-        <h1 className="title">{t("title")}</h1>
-        <p className="text-sm text-muted">{report.ownOnly ? t("subtitleOwn") : t("subtitle")}</p>
-      </div>
+      <PageHeader title={t("title")} lede={report.ownOnly ? t("subtitleOwn") : t("subtitle")} />
 
-      <nav className="flex items-center justify-between gap-3" aria-label={t("title")}>
-        <Link href={monthHref(shiftMonth(month, -1))} className="btn btn-quiet btn-small" aria-label={t("previous")}>
-          ←
-        </Link>
-        <h2 className="title-sm">{formatMonth(month)}</h2>
-        {month < thisMonth ? (
-          <Link href={monthHref(shiftMonth(month, 1))} className="btn btn-quiet btn-small" aria-label={t("next")}>
-            →
+      <section className="panel">
+        <nav className="flex items-center justify-between gap-3 border-b border-line px-2 py-2" aria-label={t("title")}>
+          <Link
+            href={monthHref(shiftMonth(month, -1))}
+            className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-wash hover:text-ink"
+            aria-label={t("previous")}
+          >
+            <Icon name="back" />
           </Link>
-        ) : (
-          <span className="w-11" />
-        )}
-      </nav>
+          <h2 className="font-semibold">{formatMonth(month)}</h2>
+          {month < thisMonth ? (
+            <Link
+              href={monthHref(shiftMonth(month, 1))}
+              className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-wash hover:text-ink"
+              aria-label={t("next")}
+            >
+              <Icon name="chevron" />
+            </Link>
+          ) : (
+            <span className="size-10" />
+          )}
+        </nav>
+        <div className="space-y-4 px-[1.125rem] py-5">
+          <div>
+            <p className="text-sm text-muted">{t("total")}</p>
+            <p className="num font-display text-4xl leading-tight">{money(report.total)}</p>
+          </div>
+          <dl className="flex gap-8 text-sm">
+            <div>
+              <dt className="text-muted">{t("visits")}</dt>
+              <dd className="num text-lg font-semibold">{report.visits}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t("average")}</dt>
+              <dd className="num text-lg font-semibold">{report.visits ? money(report.average) : "–"}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
 
       {report.visits === 0 ? (
-        <p className="border-y border-line py-6 text-muted">{t("empty", { month: formatMonth(month) })}</p>
+        <p className="panel panel-pad text-muted">{t("empty", { month: formatMonth(month) })}</p>
       ) : (
         <>
-          <dl className="grid grid-cols-3 divide-x divide-line border-y border-line">
-            {figures.map((figure) => (
-              <div key={figure.label} className="px-2 py-4 text-center first:pl-0 last:pr-0">
-                <dt className="text-xs text-muted">{figure.label}</dt>
-                <dd className="title-sm mt-1 tabular-nums">{figure.value}</dd>
-              </div>
-            ))}
-          </dl>
-
           <Breakdown
             title={t("byMethod")}
             lines={report.byMethod}
             label={(line) => methodLabel(line.key)}
             currency={report.currency}
+            total={report.total}
           />
-          <Breakdown title={t("byService")} lines={report.byService} label={(line) => line.label} currency={report.currency} />
+          <Breakdown
+            title={t("byService")}
+            lines={report.byService}
+            label={(line) => line.label}
+            currency={report.currency}
+            total={report.total}
+          />
           {report.byProfessional.length > 1 ? (
             <Breakdown
               title={t("byProfessional")}
               lines={report.byProfessional}
               label={(line) => line.label || t("unassigned")}
               currency={report.currency}
+              total={report.total}
             />
           ) : null}
 
           <section className="space-y-2">
-            <h2 className="title-sm">{t("visitsTitle")}</h2>
-            <ul className="divide-y divide-line border-y border-line">
+            <h2 className="heading px-1">{t("visitsTitle")}</h2>
+            <ul className="panel rows">
               {report.entries.map((entry) => (
-                <li key={entry.bookingId} className="flex items-start justify-between gap-3 py-3">
+                <li key={entry.bookingId} className="flex items-start justify-between gap-3 px-[1.125rem] py-3">
                   <span className="min-w-0 space-y-0.5">
                     <span className="block font-semibold">{entry.serviceName}</span>
                     <span className="block text-sm text-muted">

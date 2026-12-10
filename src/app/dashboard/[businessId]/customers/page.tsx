@@ -6,7 +6,9 @@ import { formatPhone } from "@/lib/phone";
 import { formatDate } from "@/lib/time";
 import { listCustomers } from "@/modules/customers/records";
 import { grantFor } from "@/modules/identity/permissions";
+import { Icon } from "@/app/icons";
 import { currentScope } from "../current-scope";
+import { PageHeader } from "../page-header";
 
 /** Enough to scroll on a phone; searching finds the rest. */
 const SHOWN = 100;
@@ -28,10 +30,7 @@ async function Customers({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="title">{t("title")}</h1>
-        <p className="text-sm text-muted">{ownOnly ? t("subtitleOwn") : t("subtitle")}</p>
-      </div>
+      <PageHeader title={t("title")} lede={ownOnly ? t("subtitleOwn") : t("subtitle")} />
 
       <form className="flex gap-2" role="search">
         <label className="min-w-0 flex-1">
@@ -42,7 +41,7 @@ async function Customers({
             defaultValue={query}
             placeholder={t("search")}
             maxLength={100}
-            className="field-input"
+            className="field-input border-line"
           />
         </label>
         <button type="submit" className="btn btn-quiet flex-none">
@@ -51,56 +50,60 @@ async function Customers({
       </form>
 
       {all.length === 0 ? (
-        <p className="border-y border-line py-6 text-muted">
+        <div className="panel panel-pad text-muted">
           {query ? t("noMatch", { query }) : ownOnly ? t("emptyOwn") : t("empty")}
-        </p>
+        </div>
       ) : (
-        <>
-          <p className="flex justify-between text-sm text-muted">
+        <section className="space-y-2">
+          <p className="flex justify-between px-1 text-sm text-muted">
             <span>{t("count", { count: all.length })}</span>
             {query ? (
-              <Link href={`/dashboard/${businessId}/customers`} className="link">
+              <Link href={`/dashboard/${businessId}/customers`} className="font-semibold text-primary">
                 {t("clear")}
               </Link>
             ) : null}
           </p>
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="panel rows">
             {shown.map((customer) => (
               <li key={customer.id}>
-                <Link
-                  href={`/dashboard/${businessId}/customers/${customer.id}`}
-                  className="flex items-start justify-between gap-3 py-3 hover:bg-wash"
-                >
-                  <span className="min-w-0 space-y-0.5">
-                    <span className="block font-semibold">
-                      {customer.name}
-                      {customer.allergies ? (
-                        <span className="ml-2 rounded bg-warning-tint px-1.5 py-0.5 text-xs font-semibold">
-                          {t("allergyFlag")}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="block text-sm text-muted">{formatPhone(customer.phone)}</span>
+                <Link href={`/dashboard/${businessId}/customers/${customer.id}`} className="row items-start">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 flex-none items-center justify-center rounded-full bg-primary-tint font-display text-lg text-primary-dark"
+                  >
+                    {[...customer.name][0]?.toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1 space-y-0.5">
+                    <span className="block truncate font-semibold">{customer.name}</span>
+                    <span className="num block text-sm text-muted">{formatPhone(customer.phone)}</span>
                     <span className="block text-sm text-muted">
                       {t("visits", { count: customer.visitCount })}
                       {customer.lastVisitAt
                         ? `, ${t("lastVisit", { date: formatDate(customer.lastVisitAt, business.timeZone) })}`
                         : ""}
-                      {customer.noShowCount > 0
-                        ? `, ${t("noShows", { count: customer.noShowCount })}`
-                        : ""}
                     </span>
+                    {customer.allergies || customer.noShowCount > 0 ? (
+                      <span className="flex flex-wrap gap-1.5 pt-1">
+                        {customer.allergies ? <span className="badge badge-bad">{t("allergyFlag")}</span> : null}
+                        {customer.noShowCount > 0 ? (
+                          <span className="badge badge-wait">{t("noShows", { count: customer.noShowCount })}</span>
+                        ) : null}
+                      </span>
+                    ) : null}
                   </span>
-                  {customer.totalSpent > 0 ? (
-                    <span className="flex-none text-sm font-semibold tabular-nums">
-                      {formatMoney({ amount: customer.totalSpent, currency: "ETB" })}
-                    </span>
-                  ) : null}
+                  <span className="flex flex-none items-center gap-2">
+                    {customer.totalSpent > 0 ? (
+                      <span className="num text-sm font-semibold">
+                        {formatMoney({ amount: customer.totalSpent, currency: "ETB" })}
+                      </span>
+                    ) : null}
+                    <Icon name="chevron" className="text-faint" />
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
     </div>
   );

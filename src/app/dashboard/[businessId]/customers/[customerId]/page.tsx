@@ -13,6 +13,7 @@ import {
 } from "@/modules/customers/actions";
 import { PAYMENT_METHODS } from "@/modules/booking/manage";
 import { getCustomer, type HistoryEntry } from "@/modules/customers/records";
+import { Icon } from "@/app/icons";
 import { currentScope } from "../../current-scope";
 
 const NOTICES = [
@@ -61,113 +62,145 @@ async function Customer({
 
   return (
     <div className="max-w-xl space-y-8">
-      <div className="space-y-2">
-        <Link href={`/dashboard/${businessId}/customers`} className="link text-sm">
-          {t("back")}
+      <header className="space-y-5">
+        <Link
+          href={`/dashboard/${businessId}/customers`}
+          className="inline-flex items-center gap-1 text-sm font-semibold text-primary"
+        >
+          <Icon name="back" width={18} height={18} />
+          {t("title")}
         </Link>
-        <h1 className="title">{record.name}</h1>
-        <p>
-          <a href={`tel:${record.phone}`} className="link">
-            {formatPhone(record.phone)}
-          </a>
-          {record.email ? <span className="text-muted">{` ${record.email}`}</span> : null}
-        </p>
-        <p className="text-sm text-muted">
-          {[
-            t("visits", { count: record.visitCount }),
-            record.totalSpent > 0 ? t("spent", { amount: money(record.totalSpent) }) : null,
-            record.lastVisitAt ? t("lastVisit", { date: formatDate(record.lastVisitAt, timeZone) }) : null,
-            record.noShowCount > 0 ? t("noShows", { count: record.noShowCount }) : null,
-            record.cancellationCount > 0 ? t("cancellations", { count: record.cancellationCount }) : null,
-          ]
-            .filter(Boolean)
-            .join(", ")}
-        </p>
-      </div>
+        <div className="flex items-center gap-4">
+          <span
+            aria-hidden="true"
+            className="flex size-14 flex-none items-center justify-center rounded-full bg-primary font-display text-2xl text-white"
+          >
+            {[...record.name][0]?.toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="title truncate">{record.name}</h1>
+            {record.email ? <p className="truncate text-sm text-muted">{record.email}</p> : null}
+          </div>
+        </div>
+        <a href={`tel:${record.phone}`} className="btn btn-primary w-full sm:w-auto">
+          <Icon name="phone" width={18} height={18} />
+          {t("call", { phone: formatPhone(record.phone) })}
+        </a>
+        <dl className="panel grid grid-cols-3 divide-x divide-line text-center">
+          <div className="px-2 py-3">
+            <dt className="text-xs text-muted">{t("statVisits")}</dt>
+            <dd className="num title-sm mt-0.5">{record.visitCount}</dd>
+          </div>
+          <div className="px-2 py-3">
+            <dt className="text-xs text-muted">{t("statSpent")}</dt>
+            <dd className="num title-sm mt-0.5">{money(record.totalSpent)}</dd>
+          </div>
+          <div className="px-2 py-3">
+            <dt className="text-xs text-muted">{t("statLast")}</dt>
+            <dd className="num mt-1 text-sm font-semibold">
+              {record.lastVisitAt ? formatDate(record.lastVisitAt, timeZone) : t("statNever")}
+            </dd>
+          </div>
+        </dl>
+        {record.noShowCount > 0 || record.cancellationCount > 0 ? (
+          <p className="flex flex-wrap gap-1.5">
+            {record.noShowCount > 0 ? (
+              <span className="badge badge-wait">{t("noShows", { count: record.noShowCount })}</span>
+            ) : null}
+            {record.cancellationCount > 0 ? (
+              <span className="badge badge-off">{t("cancellations", { count: record.cancellationCount })}</span>
+            ) : null}
+          </p>
+        ) : null}
+      </header>
 
       {shownNotice ? (
         <p
-          className={`rounded-md px-3 py-2 text-sm ${
-            shownNotice === "saved" || shownNotice === "split"
-              ? "bg-primary-tint text-primary-dark"
-              : "bg-warning-tint"
-          }`}
+          className={`notice ${shownNotice === "saved" || shownNotice === "split" ? "notice-ok" : "notice-wait"}`}
           role="status"
         >
           {t(`notices.${shownNotice}`)}
         </p>
       ) : null}
 
-      <section className="space-y-1">
-        <h2 className="title-sm">{t("allergies")}</h2>
+      <section className="space-y-2">
+        <h2 className="heading px-1">{t("allergies")}</h2>
         {record.allergies ? (
-          <p className="whitespace-pre-line rounded-md bg-warning-tint px-3 py-2">{record.allergies}</p>
+          <p className="notice notice-bad whitespace-pre-line font-medium">{record.allergies}</p>
         ) : (
-          <p className="text-sm text-muted">{t("allergiesNone")}</p>
+          <p className="panel panel-pad text-sm text-muted">{t("allergiesNone")}</p>
         )}
-        <p className="text-xs text-muted">{t("allergiesHint")}</p>
+        <p className="px-1 text-xs text-muted">{t("allergiesHint")}</p>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="title-sm">{t("notesTitle")}</h2>
-        <p className="text-sm text-muted">{t("notesHint")}</p>
-        {notes.length === 0 ? (
-          <p className="text-sm text-muted">{t("notesEmpty")}</p>
-        ) : (
-          <ul className="divide-y divide-line border-y border-line">
-            {notes.map((note) => (
-              <li key={note.id} className="space-y-1 py-3">
-                <p className="whitespace-pre-line">{note.body}</p>
-                {/* A div, not a p: a form inside a paragraph is not valid HTML, and
-                    the browser's repair makes React redraw the page, losing typed text. */}
-                <div className="flex items-center justify-between gap-3 text-xs text-muted">
-                  <span>{t("noteBy", { name: note.authorName, date: formatDateTime(note.createdAt, timeZone) })}</span>
-                  {note.authorUserId === user.id ? (
-                    <form action={deleteNoteAction.bind(null, businessId, record.id, note.id)}>
-                      <button type="submit" className="link text-xs">
-                        {t("deleteNote")}
-                      </button>
-                    </form>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-        <form action={addNoteAction.bind(null, businessId, record.id)} className="space-y-2">
-          <textarea
-            name="body"
-            required
-            rows={2}
-            maxLength={2000}
-            placeholder={t("notePlaceholder")}
-            aria-label={t("addNote")}
-            className="field-input"
-          />
-          <button type="submit" className="btn btn-quiet btn-small">
-            {t("addNote")}
-          </button>
-        </form>
+      <section className="space-y-2">
+        <div className="px-1">
+          <h2 className="heading">{t("notesTitle")}</h2>
+          <p className="text-sm text-muted">{t("notesHint")}</p>
+        </div>
+        <div className="panel rows">
+          {notes.map((note) => (
+            <div key={note.id} className="space-y-1 px-[1.125rem] py-3">
+              <p className="whitespace-pre-line">{note.body}</p>
+              {/* A div, not a p: a form inside a paragraph is not valid HTML, and
+                  the browser's repair makes React redraw the page, losing typed text. */}
+              <div className="flex items-center justify-between gap-3 text-xs text-muted">
+                <span>{t("noteBy", { name: note.authorName, date: formatDateTime(note.createdAt, timeZone) })}</span>
+                {note.authorUserId === user.id ? (
+                  <form action={deleteNoteAction.bind(null, businessId, record.id, note.id)}>
+                    <button type="submit" className="font-semibold text-danger">
+                      {t("deleteNote")}
+                    </button>
+                  </form>
+                ) : null}
+              </div>
+            </div>
+          ))}
+          <form action={addNoteAction.bind(null, businessId, record.id)} className="space-y-2 p-[1.125rem]">
+            <textarea
+              name="body"
+              required
+              rows={2}
+              maxLength={2000}
+              placeholder={notes.length === 0 ? t("notesEmpty") : t("notePlaceholder")}
+              aria-label={t("addNote")}
+              className="field-input"
+            />
+            <button type="submit" className="btn btn-quiet btn-small">
+              {t("addNote")}
+            </button>
+          </form>
+        </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="title-sm">{t("historyTitle")}</h2>
+      <section className="space-y-2">
+        <h2 className="heading px-1">{t("historyTitle")}</h2>
         {history.length === 0 ? (
-          <p className="text-sm text-muted">{t("historyEmpty")}</p>
+          <p className="panel panel-pad text-sm text-muted">{t("historyEmpty")}</p>
         ) : (
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="panel rows">
             {history.map((entry) => (
-              <li key={entry.bookingId} className="space-y-0.5 py-3">
-                <p className="flex justify-between gap-3">
+              <li key={entry.bookingId} className="space-y-0.5 px-[1.125rem] py-3">
+                <p className="flex items-start justify-between gap-3">
                   <span className="font-semibold">{entry.serviceName}</span>
-                  <span className="flex-none text-sm text-muted">{statusLabel(entry)}</span>
+                  <span
+                    className={`badge flex-none ${
+                      entry.status === "completed"
+                        ? "badge-ok"
+                        : entry.status === "no_show"
+                          ? "badge-wait"
+                          : "badge-off"
+                    }`}
+                  >
+                    {statusLabel(entry)}
+                  </span>
                 </p>
-                <p className="text-sm text-muted">
+                <p className="num text-sm text-muted">
                   {formatDateTime(entry.startsAt, timeZone)}
                   {entry.professionalName ? `, ${tBookings("with", { name: entry.professionalName })}` : ""}
                 </p>
                 {entry.amountPaid !== null ? (
-                  <p className="text-sm tabular-nums">
+                  <p className="num text-sm">
                     {t("paid", { amount: money(entry.amountPaid), method: methodLabel(entry.paymentMethod) })}
                   </p>
                 ) : null}
@@ -181,11 +214,18 @@ async function Customer({
       </section>
 
       {canManage ? (
-        <section className="space-y-3">
-          <details className="space-y-3">
-            <summary className="btn btn-quiet btn-small list-none">{t("editDetails")}</summary>
-            <form action={updateCustomerAction.bind(null, businessId, record.id)} className="space-y-4">
-              <h2 className="title-sm">{t("contactTitle")}</h2>
+        <section>
+          <details className="panel group">
+            <summary className="row cursor-pointer list-none font-semibold [&::-webkit-details-marker]:hidden">
+              <Icon name="user" className="text-primary" />
+              <span className="flex-1">{t("editDetails")}</span>
+              <Icon name="chevron" className="text-faint transition-transform group-open:rotate-90" />
+            </summary>
+            <form
+              action={updateCustomerAction.bind(null, businessId, record.id)}
+              className="space-y-4 border-t border-line p-[1.125rem]"
+            >
+              <h2 className="sr-only">{t("contactTitle")}</h2>
               <label className="field">
                 <span>{t("name")}</span>
                 <input name="name" required minLength={2} maxLength={100} defaultValue={record.name} className="field-input" />
@@ -216,11 +256,18 @@ async function Customer({
       ) : null}
 
       {canManage && history.length > 1 ? (
-        <section className="space-y-3 border-t border-line pt-5">
-          <details className="space-y-3" open={otherNames}>
-            <summary className="link cursor-pointer text-sm">{t("splitTitle")}</summary>
-            <p className="text-sm text-muted">{t("splitHint")}</p>
-            <form action={splitCustomerAction.bind(null, businessId, record.id)} className="space-y-3">
+        <section>
+          <details className="panel group" open={otherNames}>
+            <summary className="row cursor-pointer list-none font-semibold [&::-webkit-details-marker]:hidden">
+              <Icon name="switch" className="text-primary" />
+              <span className="flex-1">{t("splitTitle")}</span>
+              <Icon name="chevron" className="text-faint transition-transform group-open:rotate-90" />
+            </summary>
+            <form
+              action={splitCustomerAction.bind(null, businessId, record.id)}
+              className="space-y-3 border-t border-line p-[1.125rem]"
+            >
+              <p className="text-sm text-muted">{t("splitHint")}</p>
               <ul className="space-y-2">
                 {history.map((entry) => (
                   <li key={entry.bookingId}>

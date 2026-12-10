@@ -10,7 +10,9 @@ import {
   revokeInvitationAction,
   sendInvitationEmailAction,
 } from "@/modules/businesses/team-actions";
+import { Icon } from "@/app/icons";
 import { currentScope } from "../current-scope";
+import { PageHeader } from "../page-header";
 import { InviteLink } from "./invite-link";
 
 const NOTICES = [
@@ -50,26 +52,20 @@ async function Team({
 
   return (
     <div className="max-w-xl space-y-8">
-      <div className="space-y-1">
-        <h1 className="title">{t("title")}</h1>
-        <p className="text-sm text-muted">{t("subtitle")}</p>
-      </div>
+      <PageHeader title={t("title")} lede={t("subtitle")} />
 
       {shownNotice ? (
-        <p
-          className={`rounded-md px-3 py-2 text-sm ${
-            shownNotice === "emailed" ? "bg-primary-tint text-primary-dark" : "bg-warning-tint"
-          }`}
-          role="status"
-        >
+        <p className={`notice ${shownNotice === "emailed" ? "notice-ok" : "notice-wait"}`} role="status">
           {t(`notices.${shownNotice}`)}
         </p>
       ) : null}
 
       {link && invite ? (
-        <section className="space-y-4 rounded-md bg-primary-tint p-4">
-          <h2 className="title-sm">{t("linkTitle")}</h2>
-          <p className="text-sm">{t("linkHint")}</p>
+        <section className="panel space-y-4 border-primary/40 p-[1.125rem]">
+          <div className="space-y-1">
+            <h2 className="title-sm">{t("linkTitle")}</h2>
+            <p className="text-sm text-muted">{t("linkHint")}</p>
+          </div>
           <ClientText sections={["team"]}>
             <InviteLink link={link} businessName={business.name} />
           </ClientText>
@@ -97,35 +93,44 @@ async function Team({
       ) : null}
 
       <section className="space-y-2">
-        <h2 className="title-sm">{t("membersTitle")}</h2>
-        <ul className="divide-y divide-line border-y border-line">
+        <div className="flex items-baseline justify-between px-1">
+          <h2 className="heading">{t("membersTitle")}</h2>
+          {salon && seats.limit !== null ? (
+            <span className="text-sm text-muted">{t("seats", { used: seats.used, limit: seats.limit })}</span>
+          ) : null}
+        </div>
+        <ul className="panel rows">
           {members.map((member) => (
-            <li key={member.membershipId} className="flex items-baseline justify-between gap-3 py-3">
-              <span className="font-semibold">{member.displayName}</span>
-              <span className="text-sm text-muted">{tRoles(member.role)}</span>
+            <li key={member.membershipId} className="row">
+              <span
+                aria-hidden="true"
+                className="flex size-9 flex-none items-center justify-center rounded-full bg-primary-tint font-display text-primary-dark"
+              >
+                {[...member.displayName][0]?.toUpperCase()}
+              </span>
+              <span className="min-w-0 flex-1 truncate font-semibold">{member.displayName}</span>
+              <span className="badge badge-off">{tRoles(member.role)}</span>
             </li>
           ))}
         </ul>
-        {salon && seats.limit !== null ? (
-          <p className="text-sm text-muted">{t("seats", { used: seats.used, limit: seats.limit })}</p>
-        ) : null}
       </section>
 
       {salon ? (
         <section className="space-y-3">
           <form action={createInvitationAction.bind(null, businessId)}>
-            <button type="submit" disabled={seats.full} className="btn btn-primary">
+            <button type="submit" disabled={seats.full} className="btn btn-primary w-full sm:w-auto">
+              <Icon name="plus" width={18} height={18} />
               {t("invite")}
             </button>
           </form>
-          <p className="text-sm text-muted">{seats.full ? t("notices.team_full") : t("inviteHint")}</p>
+          <p className="px-1 text-sm text-muted">{seats.full ? t("notices.team_full") : t("inviteHint")}</p>
 
           {pending.length > 0 ? (
-            <div className="space-y-2 pt-2">
-              <h2 className="title-sm">{t("pendingTitle")}</h2>
-              <ul className="divide-y divide-line border-y border-line">
+            <div className="space-y-2 pt-4">
+              <h2 className="heading px-1">{t("pendingTitle")}</h2>
+              <ul className="panel rows">
                 {pending.map((invitation) => (
-                  <li key={invitation.id} className="flex items-center justify-between gap-3 py-3">
+                  <li key={invitation.id} className="row justify-between">
                     <span className="text-sm text-muted">
                       {t("pendingItem", {
                         created: formatDate(invitation.createdAt, business.timeZone),
@@ -144,7 +149,7 @@ async function Team({
           ) : null}
         </section>
       ) : (
-        <p className="text-sm text-muted">{t("soloNote")}</p>
+        <p className="panel panel-pad text-sm text-muted">{t("soloNote")}</p>
       )}
     </div>
   );

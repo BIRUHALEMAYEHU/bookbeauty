@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { StepLine } from "@/app/booking/step-line";
+import { Icon } from "@/app/icons";
 import { formatDuration } from "@/lib/duration";
 import { formatMoney } from "@/lib/money";
 import {
   addDays,
-  formatDate,
+  formatDayHeading,
   formatShortDay,
   formatTime,
   isLocalDate,
   localDateOf,
+  minuteOfDay,
   zonedTimeToUtc,
 } from "@/lib/time";
 import { getOpenSlots, loadBookingContext, priceFor } from "@/modules/booking/engine";
@@ -118,31 +121,44 @@ export default async function PickTimePage({
   const notice = NOTICES.find((value) => value === search.notice);
   const selectedInstant = zonedTimeToUtc(selected, 720, business.timeZone);
 
+  // Morning, afternoon and evening, so a long day of times is easy to scan.
+  const periods = (["morning", "afternoon", "evening"] as const)
+    .map((period) => ({
+      period,
+      slots: slots.filter((slot) => {
+        const minute = minuteOfDay(slot.startsAt, business.timeZone);
+        return period === "morning" ? minute < 720 : period === "afternoon" ? minute >= 720 && minute < 1020 : minute >= 1020;
+      }),
+    }))
+    .filter((group) => group.slots.length > 0);
+
   return (
-    <>
+    <div className="app-bg flex flex-1 flex-col">
       <div className="band" aria-hidden="true" />
-      <main className="mx-auto w-full max-w-xl flex-1 space-y-6 px-5 pb-10">
-        <header className="space-y-1.5 pt-6">
-          <Link href={place.path} className="link text-sm">
-            {t("backTo", { name: place.name })}
+      <main className="mx-auto w-full max-w-xl flex-1 space-y-7 px-4 pb-16">
+        <header className="space-y-4 pt-5">
+          <Link href={place.path} className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+            <Icon name="back" width={18} height={18} />
+            {place.name}
           </Link>
-          <h1 className="title-lg">{service.name}</h1>
-          <p className="text-muted">{formatDuration(service.durationMinutes, tCommon)}</p>
-          {price !== null ? (
-            <p className="font-bold tabular-nums">
-              {formatMoney({ amount: price, currency: service.currency })}
+          <StepLine step={1} label={t("stepTime")} of={t("stepOf", { step: 1, total: 2 })} />
+          <div className="space-y-1">
+            <h1 className="title">{service.name}</h1>
+            <p className="num text-muted">
+              {formatDuration(service.durationMinutes, tCommon)}
+              {price !== null ? `, ${formatMoney({ amount: price, currency: service.currency })}` : ""}
             </p>
-          ) : null}
+          </div>
         </header>
 
         {notice ? (
-          <p className="rounded-md bg-warning-tint px-3 py-2 text-sm" role="status">
+          <p className="notice notice-wait" role="status">
             {t(`notices.${notice}`)}
           </p>
         ) : null}
 
         {providers.length === 0 ? (
-          <p className="border-y border-line py-5 text-muted">{t("notBookable")}</p>
+          <p className="panel panel-pad text-muted">{t("notBookable")}</p>
         ) : (
           <>
             {service.locationType === "both" ? (
@@ -233,30 +249,35 @@ export default async function PickTimePage({
               </p>
             </section>
 
-            <section className="space-y-3">
-              <h2 className="title-sm">
-                {t("timesFor", { date: formatDate(selectedInstant, business.timeZone) })}
-              </h2>
+            <section className="space-y-4">
+              <h2 className="title-sm">{formatDayHeading(selectedInstant, business.timeZone)}</h2>
               {slots.length === 0 ? (
-                <p className="text-muted">{firstOpen ? t("noTimesDay") : t("noTimesAtAll")}</p>
+                <p className="panel panel-pad text-muted">{firstOpen ? t("noTimesDay") : t("noTimesAtAll")}</p>
               ) : (
-                <form action={holdTimeAction} className="grid grid-cols-3 gap-2">
+                <form action={holdTimeAction} className="space-y-5">
                   <input type="hidden" name="businessId" value={business.id} />
                   <input type="hidden" name="serviceId" value={service.id} />
                   <input type="hidden" name="with" value={chosen?.membershipId ?? ""} />
                   <input type="hidden" name="at" value={atClientPlace ? "client" : ""} />
                   <input type="hidden" name="source" value={place.source} />
                   <input type="hidden" name="back" value={here} />
-                  {slots.map((slot) => (
-                    <button
-                      key={slot.startsAt.getTime()}
-                      type="submit"
-                      name="startsAt"
-                      value={slot.startsAt.toISOString()}
-                      className="btn btn-quiet px-1 tabular-nums"
-                    >
-                      {formatTime(slot.startsAt, business.timeZone)}
-                    </button>
+                  {periods.map((group) => (
+                    <fieldset key={group.period} className="space-y-2">
+                      <legend className="pb-2 text-sm font-semibold text-muted">{t(`periods.${group.period}`)}</legend>
+                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                        {group.slots.map((slot) => (
+                          <button
+                            key={slot.startsAt.getTime()}
+                            type="submit"
+                            name="startsAt"
+                            value={slot.startsAt.toISOString()}
+                            className="slot"
+                          >
+                            {formatTime(slot.startsAt, business.timeZone)}
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
                   ))}
                 </form>
               )}
@@ -264,6 +285,6 @@ export default async function PickTimePage({
           </>
         )}
       </main>
-    </>
+    </div>
   );
 }

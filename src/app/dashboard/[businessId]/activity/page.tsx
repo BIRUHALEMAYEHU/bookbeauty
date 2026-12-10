@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { formatDateTime } from "@/lib/time";
 import { listActivityForScope, type ActivityRow } from "@/modules/audit/log";
 import { currentScope } from "../current-scope";
+import { PageHeader } from "../page-header";
 
 /** Names of the fields whose value differs between before and after. */
 function changedFields(row: ActivityRow): string[] {
@@ -25,15 +26,12 @@ async function Activity({ params }: { params: Promise<{ businessId: string }> })
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="title">{t("title")}</h1>
-        <p className="text-sm text-muted">{t("subtitle")}</p>
-      </div>
+      <PageHeader title={t("title")} lede={t("subtitle")} />
 
       {rows.length === 0 ? (
-        <p className="text-sm text-muted">{t("empty")}</p>
+        <p className="panel panel-pad text-sm text-muted">{t("empty")}</p>
       ) : (
-        <ol className="divide-y divide-line rounded-md border border-line">
+        <ol className="panel rows">
           {rows.map((row) => {
             // Dots mean nesting in the text file, so "business.created" is stored as "business_created".
             const actionKey = `actions.${row.action.replaceAll(".", "_")}`;
@@ -41,7 +39,7 @@ async function Activity({ params }: { params: Promise<{ businessId: string }> })
               .map((field) => (t.has(`fields.${field}`) ? t(`fields.${field}`) : field))
               .join(", ");
             return (
-              <li key={row.id} className="space-y-1 px-4 py-3">
+              <li key={row.id} className="space-y-1 px-[1.125rem] py-3">
                 <p className="font-medium">{t.has(actionKey) ? t(actionKey) : row.action}</p>
                 {fields ? <p className="text-sm text-muted">{t("changed", { fields })}</p> : null}
                 <p className="text-sm text-muted">

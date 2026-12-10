@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { Icon } from "@/app/icons";
 import { adminUrl, appUrl } from "@/env";
 import { hasProfessionalProfile } from "@/modules/businesses/join";
 import { createCalendarFeedAction, revokeCalendarFeedAction } from "@/modules/calendar/actions";
@@ -50,75 +51,66 @@ async function AccountBody({
   const needsVerification = Boolean(user.email && !user.emailVerifiedAt);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {notice ? (
         <p
-          className={`rounded-md px-3 py-2 text-sm ${
-            notice === "link_invalid" || notice === "verification_rate_limited"
-              ? "bg-danger-tint text-danger"
-              : "bg-primary-tint text-primary-dark"
-          }`}
+          className={`notice ${notice === "link_invalid" || notice === "verification_rate_limited" ? "notice-bad" : "notice-ok"}`}
           role="status"
         >
           {t(`notices.${notice}`)}
         </p>
       ) : null}
+
+      <header className="flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          className="flex size-14 flex-none items-center justify-center rounded-full bg-primary font-display text-2xl text-white ring-2 ring-thread-gold ring-offset-[3px] ring-offset-wash"
+        >
+          {[...user.displayName][0]?.toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <h1 className="title truncate">{user.displayName}</h1>
+          <p className="truncate text-sm text-muted">{user.email ?? t("noEmail")}</p>
+        </div>
+      </header>
+
       {needsVerification ? (
-        <section className="space-y-2 rounded-md border border-thread-gold bg-warning-tint px-3 py-3 text-sm">
-          <h2 className="font-medium">{t("verifyEmailTitle")}</h2>
-          <p className="text-muted">{t("verifyEmailBody", { email: user.email! })}</p>
+        <section className="notice notice-wait space-y-1.5">
+          <h2 className="font-semibold">{t("verifyEmailTitle")}</h2>
+          <p>{t("verifyEmailBody", { email: user.email! })}</p>
           <form action={resendVerificationAction}>
-            <button type="submit" className="link">
+            <button type="submit" className="font-semibold underline underline-offset-2">
               {t("verifyEmailResend")}
             </button>
           </form>
         </section>
       ) : null}
-      <div className="space-y-4">
-        <h1 className="title">{t("title")}</h1>
-        <dl className="space-y-2 text-sm">
-          <div>
-            <dt className="text-muted">{t("displayName")}</dt>
-            <dd>{user.displayName}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">{t("email")}</dt>
-            <dd>{user.email ?? t("noEmail")}</dd>
-          </div>
-        </dl>
-      </div>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted">{t("businesses")}</h2>
+      <section className="space-y-2">
+        <h2 className="heading px-1">{t("businesses")}</h2>
         {memberships.length === 0 ? (
-          <div className="space-y-3">
+          <div className="panel panel-pad space-y-3">
             <p className="text-sm text-muted">{t("noBusinesses")}</p>
-            <Link
-              href="/onboarding"
-              className="btn btn-primary"
-            >
+            <Link href="/onboarding" className="btn btn-primary">
               {t("startOnboarding")}
             </Link>
           </div>
         ) : (
-          <ul className="space-y-2 text-sm">
+          <ul className="panel rows">
             {memberships.map(({ membership, business }) => (
-              <li
-                key={membership.id}
-                className="flex items-center justify-between gap-3 rounded-md border border-line px-3 py-2"
-              >
-                <div>
-                  <p className="font-medium">{business.name}</p>
-                <p className="text-muted">
-                  {business.kind === "independent"
-                    ? t("kindIndependent")
-                    : t("kindSalon")}
-                  {" · "}
-                  {t("role")}: {tRoles(membership.role)}
-                </p>
-                </div>
-                <Link href={`/dashboard/${business.id}`} className="link">
-                  {t("openDashboard")}
+              <li key={membership.id}>
+                <Link href={`/dashboard/${business.id}`} className="row">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{business.name}</span>
+                    <span className="block text-sm text-muted">
+                      {business.kind === "independent" ? t("kindIndependent") : t("kindSalon")},{" "}
+                      {tRoles(membership.role).toLowerCase()}
+                    </span>
+                  </span>
+                  <span className="flex flex-none items-center gap-1 text-sm font-semibold text-primary">
+                    {t("openDashboard")}
+                    <Icon name="chevron" width={18} height={18} />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -127,58 +119,62 @@ async function AccountBody({
       </section>
 
       {professional ? (
-        <section className="space-y-3 border-y border-line py-5">
-          <h2 className="title-sm">{tCalendar("title")}</h2>
-          <p className="text-sm text-muted">{tCalendar("hint")}</p>
-          {newFeed ? (
-            <div className="space-y-3 rounded-md bg-primary-tint p-4">
-              <p className="text-sm font-semibold">{tCalendar("newLink")}</p>
-              <p className="break-all rounded-md bg-white px-3 py-2.5 text-sm">{newFeed}</p>
-              <p className="text-sm">{tCalendar("shownOnce")}</p>
-              <a href={newFeed.replace(/^https?:/, "webcal:")} className="btn btn-primary btn-small">
-                {tCalendar("addApple")}
-              </a>
-              <p className="text-sm">{tCalendar("google")}</p>
-            </div>
-          ) : feedOn ? (
-            <p className="text-sm">{tCalendar("on")}</p>
-          ) : null}
-          <div className="flex flex-wrap gap-3">
-            <form action={createCalendarFeedAction}>
-              <button
-                type="submit"
-                className={feedOn || newFeed ? "btn btn-quiet btn-small" : "btn btn-primary btn-small"}
-              >
-                {feedOn || newFeed ? tCalendar("replace") : tCalendar("create")}
-              </button>
-            </form>
-            {feedOn || newFeed ? (
-              <form action={revokeCalendarFeedAction}>
-                <button type="submit" className="btn btn-quiet btn-small">
-                  {tCalendar("turnOff")}
+        <section className="space-y-2">
+          <div className="px-1">
+            <h2 className="heading">{tCalendar("title")}</h2>
+            <p className="text-sm text-muted">{tCalendar("hint")}</p>
+          </div>
+          <div className="panel panel-pad space-y-4">
+            {newFeed ? (
+              <div className="space-y-3">
+                <p className="text-sm font-semibold">{tCalendar("newLink")}</p>
+                <p className="break-all rounded-[var(--radius-md)] bg-wash px-3 py-2.5 text-sm">{newFeed}</p>
+                <p className="text-sm text-muted">{tCalendar("shownOnce")}</p>
+                <a href={newFeed.replace(/^https?:/, "webcal:")} className="btn btn-primary btn-small">
+                  <Icon name="calendar" width={18} height={18} />
+                  {tCalendar("addApple")}
+                </a>
+                <p className="text-sm text-muted">{tCalendar("google")}</p>
+              </div>
+            ) : feedOn ? (
+              <p className="flex items-center gap-2 text-sm">
+                <span className="badge badge-ok">{tCalendar("onBadge")}</span>
+                {tCalendar("on")}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              <form action={createCalendarFeedAction}>
+                <button type="submit" className={feedOn || newFeed ? "btn btn-quiet btn-small" : "btn btn-primary btn-small"}>
+                  {feedOn || newFeed ? tCalendar("replace") : tCalendar("create")}
                 </button>
               </form>
-            ) : null}
+              {feedOn || newFeed ? (
+                <form action={revokeCalendarFeedAction}>
+                  <button type="submit" className="btn btn-danger btn-small">
+                    {tCalendar("turnOff")}
+                  </button>
+                </form>
+              ) : null}
+            </div>
           </div>
         </section>
       ) : null}
 
-      {admin ? (
-        <p className="text-sm">
-          <a href={adminUrl("/admin")} className="link">
-            {t("adminLink")}
+      <div className="panel rows">
+        {admin ? (
+          <a href={adminUrl("/admin")} className="row font-medium">
+            <Icon name="history" className="text-primary" />
+            <span className="flex-1">{t("adminLink")}</span>
+            <Icon name="chevron" className="text-faint" />
           </a>
-        </p>
-      ) : null}
-
-      <form action={logoutAction}>
-        <button
-          type="submit"
-          className="btn btn-quiet btn-small"
-        >
-          {t("logout")}
-        </button>
-      </form>
+        ) : null}
+        <form action={logoutAction}>
+          <button type="submit" className="row font-medium text-muted">
+            <Icon name="logout" />
+            <span className="flex-1">{t("logout")}</span>
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
@@ -189,10 +185,13 @@ export default function AccountPage({
   searchParams: Promise<{ notice?: string; feed?: string }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-6">
-      <Suspense fallback={<p className="text-sm text-muted">…</p>}>
-        <AccountBody searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <div className="app-bg flex flex-1 flex-col">
+      <div className="band" aria-hidden="true" />
+      <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-16 pt-8">
+        <Suspense fallback={null}>
+          <AccountBody searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </div>
   );
 }

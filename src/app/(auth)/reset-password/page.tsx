@@ -16,7 +16,7 @@ export default async function ResetPasswordPage({
   const usable = await isEmailTokenUsable(token, "reset_password");
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
+    <main className="auth-card">
       <div className="space-y-1">
         <h1 className="title">{t("resetTitle")}</h1>
         {usable ? <p className="text-sm text-muted">{t("resetSubtitle")}</p> : null}
@@ -25,7 +25,7 @@ export default async function ResetPasswordPage({
         <ResetPasswordForm token={token} />
       ) : (
         <div className="space-y-4">
-          <p className="rounded-md bg-danger-tint px-3 py-2 text-sm text-danger" role="alert">
+          <p className="notice notice-bad text-sm" role="alert">
             {t("errors.link_invalid")}
           </p>
           <p className="text-center text-sm">

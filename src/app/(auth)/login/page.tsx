@@ -19,18 +19,18 @@ export default async function LoginPage({
   const { error, notice } = await searchParams;
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
+    <main className="auth-card">
       <div className="space-y-1">
         <h1 className="title">{t("loginTitle")}</h1>
         <p className="text-sm text-muted">{t("loginSubtitle")}</p>
       </div>
       {notice === "email_verified" ? (
-        <p className="rounded-md bg-primary-tint px-3 py-2 text-sm text-primary-dark" role="status">
+        <p className="notice notice-ok text-sm" role="status">
           {t("notices.email_verified")}
         </p>
       ) : null}
       {error ? (
-        <p className="rounded-md bg-danger-tint px-3 py-2 text-sm text-danger" role="alert">
+        <p className="notice notice-bad text-sm" role="alert">
           {t(`errors.${error}` as "errors.oauth_failed")}
         </p>
       ) : null}

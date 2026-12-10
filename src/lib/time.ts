@@ -49,6 +49,13 @@ export function formatDate(instant: Date, timeZone = DEFAULT_TIME_ZONE) {
   );
 }
 
+/** "Tuesday 27 October", for the heading of a day. Gregorian (D86). */
+export function formatDayHeading(instant: Date, timeZone = DEFAULT_TIME_ZONE) {
+  return normaliseSpaces(
+    formatter(timeZone, { weekday: "long", day: "numeric", month: "long" }).format(instant),
+  ).replace(",", "");
+}
+
 /** "Tue, 27 Oct 2026, 9:00 AM" */
 export function formatDateTime(instant: Date, timeZone = DEFAULT_TIME_ZONE) {
   return `${formatDate(instant, timeZone)}, ${formatTime(instant, timeZone)}`;
