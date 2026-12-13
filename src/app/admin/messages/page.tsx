@@ -29,7 +29,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
       <h1 className="title">{t("messages.title")}</h1>
       {noticeKey ? (
         <p
-          className={`rounded-md px-3 py-2 text-sm ${noticeKey === "message_retried" ? "bg-primary-tint text-primary-dark" : "bg-danger-tint text-danger"}`}
+          className={`rounded-md px-3 py-2 text-sm ${noticeKey === "message_retried" ? "bg-success-tint text-success-ink" : "bg-danger-tint text-danger"}`}
           role="status"
         >
           {t(`notices.${noticeKey}`)}

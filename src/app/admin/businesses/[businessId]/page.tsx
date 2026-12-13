@@ -52,7 +52,7 @@ export default async function AdminBusinessPage({
 
       {noticeKey ? (
         <p
-          className={`rounded-md px-3 py-2 text-sm ${good ? "bg-primary-tint text-primary-dark" : "bg-danger-tint text-danger"}`}
+          className={`rounded-md px-3 py-2 text-sm ${good ? "bg-success-tint text-success-ink" : "bg-danger-tint text-danger"}`}
           role="status"
         >
           {t(`notices.${noticeKey}`)}

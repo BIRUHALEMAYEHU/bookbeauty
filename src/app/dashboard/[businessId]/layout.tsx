@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Icon } from "@/app/icons";
+import { Monogram } from "@/app/monogram";
 import { listHats } from "@/modules/businesses/queries";
 import { logoutAction } from "@/modules/identity/actions";
 import { SideNav, TabBar } from "./app-nav";
@@ -18,12 +19,12 @@ async function Sidebar({ params }: { params: Promise<{ businessId: string }> }) 
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 flex-none border-r border-line bg-white lg:flex">
-      <div className="band-v" />
       <div className="flex min-w-0 flex-1 flex-col overflow-y-auto px-4 py-6">
         <details className="group relative mb-8">
-          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2 hover:bg-wash">
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-2 py-2 hover:bg-wash">
+            <Monogram name={business.name} />
             <span className="min-w-0 flex-1">
-              <span className="title-sm block truncate">{business.name}</span>
+              <span className="block truncate text-[0.9375rem] font-semibold">{business.name}</span>
               <span className="block text-xs text-muted">{tRoles(scope.actor.role)}</span>
             </span>
             <Icon name="switch" className="text-muted" />
@@ -72,11 +73,11 @@ async function PhoneHeader({ params }: { params: Promise<{ businessId: string }>
   const tRoles = await getTranslations("roles");
   const business = await scope.business();
   return (
-    <header className="border-b border-line bg-white lg:hidden">
-      <div className="band" />
-      <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+    <header className="lg:hidden">
+      <div className="mx-auto flex max-w-3xl items-center gap-2.5 px-5 pb-1 pt-5">
+        <Monogram name={business.name} size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="title-sm truncate">{business.name}</p>
+          <p className="truncate text-[0.9375rem] font-semibold leading-tight">{business.name}</p>
           <p className="text-xs text-muted">{tRoles(scope.actor.role)}</p>
         </div>
       </div>
@@ -97,10 +98,10 @@ export default function BusinessDashboardLayout({ children, params }: LayoutProp
         <Sidebar params={params} />
       </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Suspense fallback={<div className="h-[4.5rem] border-b border-line bg-white lg:hidden" />}>
+        <Suspense fallback={<div className="h-[4.25rem] lg:hidden" />}>
           <PhoneHeader params={params} />
         </Suspense>
-        <main className="pb-tabbar mx-auto w-full max-w-3xl flex-1 px-4 pt-6 lg:px-8 lg:pt-10">{children}</main>
+        <main className="pb-tabbar mx-auto w-full max-w-3xl flex-1 px-5 pt-4 lg:px-8 lg:pt-10">{children}</main>
       </div>
       <Suspense fallback={null}>
         <PhoneTabs params={params} />

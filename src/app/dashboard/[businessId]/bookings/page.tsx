@@ -294,7 +294,7 @@ async function Bookings({
             <h2 className="heading">{t("pendingTitle", { count: pending.length })}</h2>
             <p className="text-sm text-muted">{t("pendingHint")}</p>
           </div>
-          <ul className="panel rows border-thread-gold/50">{pending.map((booking) => row(booking, true))}</ul>
+          <ul className="panel rows border-warning/40">{pending.map((booking) => row(booking, true))}</ul>
         </section>
       ) : null}
 

@@ -17,7 +17,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
       <h1 className="title">{t("users.title")}</h1>
       {noticeKey ? (
         <p
-          className={`rounded-md px-3 py-2 text-sm ${good ? "bg-primary-tint text-primary-dark" : "bg-danger-tint text-danger"}`}
+          className={`rounded-md px-3 py-2 text-sm ${good ? "bg-success-tint text-success-ink" : "bg-danger-tint text-danger"}`}
           role="status"
         >
           {t(`notices.${noticeKey}`)}

@@ -32,10 +32,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <div className="band" aria-hidden="true" />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-5 px-5 py-10">
         <h1 className="title-lg text-5xl">{t("title")}</h1>
-        <p className="title-sm max-w-[28ch] text-2xl">{t("tagline")}</p>
+        <p className="max-w-[30ch] text-xl text-muted">{t("tagline")}</p>
         <p className="text-sm text-muted">{t("comingSoon")}</p>
         {/* Reserve the buttons' height so the page does not jump when they arrive. */}
         <div className="min-h-12">

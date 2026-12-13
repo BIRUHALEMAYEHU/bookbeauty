@@ -4,8 +4,16 @@ import { getTranslations } from "next-intl/server";
 import { Icon } from "@/app/icons";
 import { ShareLink } from "@/app/share-link";
 import { siteUrl } from "@/env";
-import { formatMoney } from "@/lib/money";
-import { addDays, formatDate, formatDayHeading, formatTime, localDateOf, zonedTimeToUtc } from "@/lib/time";
+import { formatCompactAmount, formatMoney } from "@/lib/money";
+import {
+  addDays,
+  formatDate,
+  formatDayHeading,
+  formatTime,
+  localDateOf,
+  minuteOfDay,
+  zonedTimeToUtc,
+} from "@/lib/time";
 import { getAllWeeklyHours } from "@/modules/availability/hours";
 import { listUpcomingBookings, type StaffBooking } from "@/modules/booking/manage";
 import { listHats } from "@/modules/businesses/queries";
@@ -66,24 +74,21 @@ async function Today({ params }: { params: Promise<{ businessId: string }> }) {
       ]
     : [];
   const ready = steps.every((step) => step.done);
-  // The first visit that has not started yet: the "now" thread goes just before it.
+  // The first visit that has not started yet: the "now" line goes just before it.
   const nextIndex = todays.findIndex((booking) => booking.startsAt > now);
+  const minute = minuteOfDay(now, timeZone);
+  const period = minute < 12 * 60 ? "morning" : minute < 17 * 60 ? "afternoon" : "evening";
+  const firstName = user.displayName.split(/\s+/)[0] ?? user.displayName;
 
-  const visitRow = (booking: StaffBooking) => (
-    <Link href={`${base}/bookings#b-${booking.id}`} className="row items-start">
-      <span className="num w-[4.75rem] flex-none pt-px">
-        <span className="block font-semibold">{formatTime(booking.startsAt, timeZone)}</span>
-        <span className="block text-xs text-muted">{formatTime(booking.endsAt, timeZone)}</span>
+  const visitRow = (booking: StaffBooking, index: number) => (
+    <Link
+      href={`${base}/bookings#b-${booking.id}`}
+      className={`row items-start ${booking.endsAt <= now ? "opacity-55" : ""} ${index === nextIndex ? "bg-primary-soft" : ""}`}
+    >
+      <span className="num w-[4.5rem] flex-none pt-px text-sm font-semibold">
+        {formatTime(booking.startsAt, timeZone)}
       </span>
-      <span
-        className={`min-w-0 flex-1 border-l-2 pl-3.5 ${
-          booking.status === "pending_approval"
-            ? "border-thread-gold"
-            : booking.status === "arrived"
-              ? "border-primary"
-              : "border-line-strong"
-        }`}
-      >
+      <span className="min-w-0 flex-1">
         <span className="block font-semibold">{booking.serviceName}</span>
         <span className="block truncate text-sm text-muted">
           {booking.customerName}
@@ -106,31 +111,55 @@ async function Today({ params }: { params: Promise<{ businessId: string }> }) {
   );
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-1.5">
-        <h1 className="title">{formatDayHeading(now, timeZone)}</h1>
-        <p className="lede">
-          {todays.length === 0
-            ? t("summaryNone")
-            : t("summary", { count: todays.length, amount: formatMoney({ amount: expected, currency }) })}
-        </p>
+    <div className="space-y-7">
+      <header className="space-y-1">
+        <p className="eyebrow">{formatDayHeading(now, timeZone)}</p>
+        <h1 className="title">{t("greeting", { period, name: firstName })}</h1>
       </header>
+
+      <div className="grid grid-cols-3 gap-2">
+        <div className="stat">
+          <p className="stat-label">{t("statToday")}</p>
+          <p className="stat-value">{todays.length}</p>
+          <p className="stat-unit">{t("statVisits", { count: todays.length })}</p>
+        </div>
+        <div className="stat">
+          <p className="stat-label">{t("statExpected")}</p>
+          <p className="stat-value">{formatCompactAmount(expected)}</p>
+          <p className="stat-unit">{currency}</p>
+        </div>
+        {income ? (
+          <Link href={`${base}/income`} className="stat block hover:border-line-strong">
+            <p className="stat-label">{t("statMonth")}</p>
+            <p className="stat-value">{formatCompactAmount(income.total)}</p>
+            <p className="stat-unit">{t("statPaid", { currency: income.currency })}</p>
+          </Link>
+        ) : (
+          <div className="stat">
+            <p className="stat-label">{t("statWaiting")}</p>
+            <p className="stat-value">{waiting.length}</p>
+            <p className="stat-unit">{t("statRequests", { count: waiting.length })}</p>
+          </div>
+        )}
+      </div>
 
       {waiting.length > 0 || unfinished.length > 0 ? (
         <div className="space-y-2">
           {waiting.length > 0 ? (
-            <Link href={`${base}/bookings`} className="notice notice-wait flex items-center gap-3 font-medium">
+            <Link href={`${base}/bookings`} className="notice notice-info flex items-center gap-3 font-semibold">
+              <span className="dot text-primary" />
               <span className="flex-1">{t("waiting", { count: waiting.length })}</span>
-              <span className="flex flex-none items-center gap-1 font-semibold">
+              <span className="flex flex-none items-center gap-1">
                 {t("review")}
                 <Icon name="chevron" width={18} height={18} />
               </span>
             </Link>
           ) : null}
           {unfinished.length > 0 ? (
-            <Link href={`${base}/bookings`} className="notice notice-wait flex items-center gap-3 font-medium">
+            <Link href={`${base}/bookings`} className="notice notice-wait flex items-center gap-3 font-semibold">
+              <span className="dot text-warning" />
               <span className="flex-1">{t("unfinished", { count: unfinished.length })}</span>
-              <span className="flex flex-none items-center gap-1 font-semibold">
+              <span className="flex flex-none items-center gap-1">
                 {t("closeThem")}
                 <Icon name="chevron" width={18} height={18} />
               </span>
@@ -148,7 +177,7 @@ async function Today({ params }: { params: Promise<{ businessId: string }> }) {
                 <Link href={step.href} className="row items-start">
                   <span
                     className={`num flex size-7 flex-none items-center justify-center rounded-full text-sm font-semibold ${
-                      step.done ? "bg-primary text-white" : "border border-line-strong text-muted"
+                      step.done ? "bg-success text-white" : "border border-line-strong text-muted"
                     }`}
                   >
                     {step.done ? <Icon name="check" width={16} height={16} strokeWidth={2.25} /> : index + 1}
@@ -183,14 +212,14 @@ async function Today({ params }: { params: Promise<{ businessId: string }> }) {
             {todays.map((booking, index) => (
               <Fragment key={booking.id}>
                 {index === nextIndex && index > 0 ? (
-                  <li aria-hidden className="flex items-center gap-3 px-[1.125rem] py-1.5">
-                    <span className="num w-[4.75rem] flex-none text-xs font-semibold text-thread-red">
-                      {formatTime(now, timeZone)}
+                  <li aria-hidden className="flex h-6 items-center gap-2 px-4">
+                    <span className="num flex-none text-[0.6875rem] font-bold text-primary">
+                      {t("nowAt", { time: formatTime(now, timeZone) })}
                     </span>
-                    <span className="band-thin flex-1" />
+                    <span className="now-line flex-1" />
                   </li>
                 ) : null}
-                <li>{visitRow(booking)}</li>
+                <li>{visitRow(booking, index)}</li>
               </Fragment>
             ))}
           </ul>
@@ -219,47 +248,30 @@ async function Today({ params }: { params: Promise<{ businessId: string }> }) {
         </section>
       ) : null}
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {income ? (
-          <section className="space-y-2">
-            <h2 className="heading px-1">{t("monthTitle")}</h2>
-            <Link href={`${base}/income`} className="panel panel-pad block hover:border-line-strong">
-              <span className="num block font-display text-3xl">
-                {formatMoney({ amount: income.total, currency: income.currency })}
-              </span>
-              <span className="mt-1 flex items-center justify-between text-sm text-muted">
-                {t("monthVisits", { count: income.visits })}
-                <Icon name="chevron" width={18} height={18} className="text-faint" />
-              </span>
-            </Link>
-          </section>
-        ) : null}
-
-        {bookingLink ? (
-          <section className="space-y-2">
-            <h2 className="heading px-1">{t("linkTitle")}</h2>
-            <div className="panel panel-pad space-y-3">
-              <ShareLink
-                id="booking-link"
-                link={bookingLink}
-                text={{
-                  title: t("linkTitle"),
-                  message: t("linkMessage", { business: businessName }),
-                  copy: t("copy"),
-                  copied: t("copied"),
-                  share: t("share"),
-                  telegram: t("telegram"),
-                }}
-              />
-              <p className="text-sm text-muted">{t("linkHint")}</p>
-              <a href={bookingLink} className="link inline-flex items-center gap-1 text-sm">
-                {t("viewPage")}
-                <Icon name="external" width={16} height={16} />
-              </a>
-            </div>
-          </section>
-        ) : null}
-      </div>
+      {bookingLink ? (
+        <section className="space-y-2">
+          <h2 className="heading px-1">{t("linkTitle")}</h2>
+          <div className="panel panel-pad space-y-3">
+            <ShareLink
+              id="booking-link"
+              link={bookingLink}
+              text={{
+                title: t("linkTitle"),
+                message: t("linkMessage", { business: businessName }),
+                copy: t("copy"),
+                copied: t("copied"),
+                share: t("share"),
+                telegram: t("telegram"),
+              }}
+            />
+            <p className="text-sm text-muted">{t("linkHint")}</p>
+            <a href={bookingLink} className="link inline-flex items-center gap-1 text-sm">
+              {t("viewPage")}
+              <Icon name="external" width={16} height={16} />
+            </a>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

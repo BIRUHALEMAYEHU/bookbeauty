@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Icon } from "@/app/icons";
+import { Monogram } from "@/app/monogram";
 import { adminUrl, appUrl } from "@/env";
 import { hasProfessionalProfile } from "@/modules/businesses/join";
 import { createCalendarFeedAction, revokeCalendarFeedAction } from "@/modules/calendar/actions";
@@ -62,12 +63,7 @@ async function AccountBody({
       ) : null}
 
       <header className="flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-14 flex-none items-center justify-center rounded-full bg-primary font-display text-2xl text-white ring-2 ring-thread-gold ring-offset-[3px] ring-offset-wash"
-        >
-          {[...user.displayName][0]?.toUpperCase()}
-        </span>
+        <Monogram name={user.displayName} size="lg" />
         <div className="min-w-0">
           <h1 className="title truncate">{user.displayName}</h1>
           <p className="truncate text-sm text-muted">{user.email ?? t("noEmail")}</p>
@@ -186,7 +182,6 @@ export default function AccountPage({
 }) {
   return (
     <div className="app-bg flex flex-1 flex-col">
-      <div className="band" aria-hidden="true" />
       <main className="mx-auto w-full max-w-lg flex-1 px-4 pb-16 pt-8">
         <Suspense fallback={null}>
           <AccountBody searchParams={searchParams} />

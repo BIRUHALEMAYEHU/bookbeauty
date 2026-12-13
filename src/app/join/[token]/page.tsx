@@ -80,7 +80,6 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
 
   return (
     <>
-      <div className="band" aria-hidden="true" />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-6">{body}</main>
     </>
   );

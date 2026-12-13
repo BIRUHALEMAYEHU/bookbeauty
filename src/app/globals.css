@@ -1,39 +1,41 @@
 @import "tailwindcss";
 
 /*
- * Tilet: the visual direction chosen on 15 November 2026, refined on
- * 9 December 2026. White cotton pages, forest green for actions, and one
- * woven band (the border of a habesha kemis) as the single bold element.
- * Working screens sit on a faint green-grey wash, with white panels of
- * grouped rows, like a phone's own settings: familiar to every owner.
+ * Clear: the visual direction chosen on 13 December 2026 for the
+ * international launch. Cool greys, black type, one blue for actions, and
+ * Geist throughout. Neutral on purpose, so each business's own name and
+ * work are what customers notice. Working screens sit on a light grey
+ * ground, with white panels of grouped rows.
  */
 @theme inline {
   --color-background: #ffffff;
-  --color-foreground: #15201b;
-  --color-ink: #15201b;
-  --color-muted: #5a6761;
-  --color-faint: #8a958f;
-  --color-line: #e2e7e3;
-  --color-line-strong: #a7b3ac;
-  --color-wash: #f3f5f2;
-  --color-primary: #0b6b4a;
-  --color-primary-dark: #08513a;
-  --color-primary-tint: #e6f1ec;
-  --color-thread-red: #c2274b;
-  --color-thread-gold: #d99a1c;
-  --color-gold-tint: #fbf1dc;
-  --color-gold-ink: #7a5208;
-  --color-danger: #a81c3c;
-  --color-danger-tint: #fbe9ee;
-  --color-warning-tint: #fbf1dc;
+  --color-foreground: #0d0f12;
+  --color-ink: #0d0f12;
+  --color-muted: #6b7280;
+  --color-faint: #9ca3af;
+  --color-line: #e5e7eb;
+  --color-line-soft: #f0f1f3;
+  --color-line-strong: #d1d5db;
+  --color-wash: #f6f7f9;
+  --color-chip: #f3f4f6;
+  --color-primary: #2f5bff;
+  --color-primary-dark: #1d3fd1;
+  --color-primary-tint: #eef2ff;
+  --color-primary-soft: #fafbff;
+  --color-success: #12b76a;
+  --color-success-ink: #067647;
+  --color-success-tint: #ecfdf3;
+  --color-warning: #f79009;
+  --color-warning-ink: #b54708;
+  --color-warning-tint: #fffaeb;
+  --color-danger: #b42318;
+  --color-danger-tint: #fef3f2;
 
-  --radius-md: 10px;
-  --radius-panel: 14px;
+  --radius-md: 12px;
+  --radius-panel: 16px;
 
   --font-sans:
-    var(--font-instrument-sans), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic",
-    Nyala, Kefa, sans-serif;
-  --font-display: var(--font-young-serif), Georgia, "Noto Serif Ethiopic", serif;
+    var(--font-geist), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", Nyala, Kefa, sans-serif;
 }
 
 body {
@@ -43,37 +45,44 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-thread-gold);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 @layer components {
-  /* Headings */
+  /* Headings: Geist, heavy and slightly tightened. */
   .title,
   .title-lg,
   .title-sm {
-    font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   .title-lg {
-    font-size: clamp(2rem, 1.6rem + 2vw, 2.75rem);
+    font-size: clamp(1.875rem, 1.6rem + 1.5vw, 2.5rem);
     line-height: 1.08;
   }
   .title {
     font-size: 1.75rem;
   }
   .title-sm {
-    font-size: 1.25rem;
-    line-height: 1.25;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
   }
   /* The small heading above a panel. Sentence case, never capitals. */
   .heading {
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--color-ink);
+  }
+  /* A small grey line above a title, such as the date. */
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-muted);
   }
   .lede {
     color: var(--color-muted);
@@ -85,7 +94,7 @@ body {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Working screens: a wash behind white panels of rows. */
+  /* Working screens: light grey behind white panels of rows. */
   .app-bg {
     background: var(--color-wash);
   }
@@ -98,14 +107,14 @@ body {
     padding: 1rem 1.125rem;
   }
   .rows > * + * {
-    border-top: 1px solid var(--color-line);
+    border-top: 1px solid var(--color-line-soft);
   }
   .row {
     display: flex;
     align-items: center;
     gap: 0.875rem;
     min-height: 3.5rem;
-    padding: 0.75rem 1.125rem;
+    padding: 0.875rem 1rem;
   }
   a.row,
   button.row {
@@ -114,7 +123,7 @@ body {
   }
   a.row:hover,
   button.row:hover {
-    background: #fafbfa;
+    background: var(--color-primary-soft);
   }
   .panel > .row:first-child,
   .panel.rows > :first-child {
@@ -127,77 +136,119 @@ body {
     border-bottom-right-radius: var(--radius-panel);
   }
 
+  /* A figure in a small white tile: today's visits, money expected. */
+  .stat {
+    background: #ffffff;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 0.75rem;
+    min-width: 0;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+  .stat-value {
+    margin-top: 0.25rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .stat-unit {
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+  }
+
   /* A short status word on a row. */
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.125rem 0.5rem;
-    border-radius: 999px;
+    padding: 0.125rem 0.4375rem;
+    border-radius: 6px;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.4;
     white-space: nowrap;
   }
   .badge-ok {
-    background: var(--color-primary-tint);
-    color: var(--color-primary-dark);
+    background: var(--color-success-tint);
+    color: var(--color-success-ink);
   }
   .badge-wait {
-    background: var(--color-gold-tint);
-    color: var(--color-gold-ink);
+    background: var(--color-warning-tint);
+    color: var(--color-warning-ink);
   }
   .badge-off {
-    background: var(--color-wash);
+    background: var(--color-chip);
     color: var(--color-muted);
   }
   .badge-bad {
     background: var(--color-danger-tint);
     color: var(--color-danger);
   }
-
-  /* A notice across the top of a screen. */
-  .notice {
-    border-radius: var(--radius-md);
-    padding: 0.75rem 1rem;
-    font-size: 0.9375rem;
-  }
-  .notice-ok {
+  .badge-info {
     background: var(--color-primary-tint);
     color: var(--color-primary-dark);
   }
+
+  /* A notice across the top of a screen. */
+  .notice {
+    border-radius: 14px;
+    padding: 0.75rem 0.875rem;
+    font-size: 0.9375rem;
+  }
+  .notice-ok {
+    background: var(--color-success-tint);
+    color: var(--color-success-ink);
+  }
   .notice-wait {
-    background: var(--color-gold-tint);
-    color: var(--color-gold-ink);
+    background: var(--color-warning-tint);
+    color: var(--color-warning-ink);
   }
   .notice-bad {
     background: var(--color-danger-tint);
     color: var(--color-danger);
   }
-
-  /* The woven band. Drawn with gradients, so it costs no download. */
-  .band {
-    height: 14px;
+  .notice-info {
+    background: var(--color-primary-tint);
+    color: var(--color-primary-dark);
+  }
+  /* The small round dot at the start of a notice or status line. */
+  .dot {
+    display: inline-block;
     flex: none;
-    background:
-      repeating-linear-gradient(
-          90deg,
-          var(--color-primary) 0 10px,
-          var(--color-thread-gold) 10px 14px,
-          var(--color-thread-red) 14px 24px,
-          var(--color-thread-gold) 24px 28px
-        )
-        top / 100% 6px no-repeat,
-      repeating-linear-gradient(90deg, var(--color-thread-red) 0 4px, transparent 4px 14px) center /
-        100% 2px no-repeat,
-      repeating-linear-gradient(
-          90deg,
-          var(--color-thread-red) 0 10px,
-          var(--color-thread-gold) 10px 14px,
-          var(--color-primary) 14px 24px,
-          var(--color-thread-gold) 24px 28px
-        )
-        bottom / 100% 6px no-repeat;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  /* The square initials tile that stands in for a logo. */
+  .monogram {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-ink);
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    border-radius: 28%;
+  }
+  .monogram-soft {
+    background: var(--color-chip);
+    color: var(--color-ink);
+  }
+
+  /* The dotted blue ground behind a business's name on its public page. */
+  .dots {
+    background-color: var(--color-primary-tint);
+    background-image: radial-gradient(#c7d2fe 1.2px, transparent 1.2px);
+    background-size: 16px 16px;
   }
 
   /* Buttons: tall enough for a thumb. */
@@ -206,10 +257,10 @@ body {
     align-items: center;
     justify-content: center;
     min-height: 3rem;
-    padding: 0 1.125rem;
+    padding: 0 1.25rem;
     border-radius: var(--radius-md);
     border: 1px solid transparent;
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     gap: 0.5rem;
     text-align: center;
@@ -220,16 +271,15 @@ body {
       transform 80ms;
   }
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.985);
   }
   .btn:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: default;
   }
   .btn-primary {
     background: var(--color-primary);
     color: #ffffff;
-    box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.14);
   }
   .btn-primary:hover:not(:disabled) {
     background: var(--color-primary-dark);
@@ -237,24 +287,26 @@ body {
   .btn-quiet {
     background: #ffffff;
     color: var(--color-ink);
-    border-color: var(--color-line-strong);
+    border-color: var(--color-line);
   }
   .btn-quiet:hover:not(:disabled) {
-    border-color: var(--color-ink);
+    border-color: var(--color-line-strong);
+    background: var(--color-wash);
   }
   /* For actions that remove or cancel something. */
   .btn-danger {
     background: #ffffff;
     color: var(--color-danger);
-    border-color: color-mix(in srgb, var(--color-danger) 35%, white);
+    border-color: color-mix(in srgb, var(--color-danger) 25%, white);
   }
   .btn-danger:hover:not(:disabled) {
-    border-color: var(--color-danger);
+    background: var(--color-danger-tint);
   }
   .btn-small {
-    min-height: 2.5rem;
+    min-height: 2.25rem;
     padding: 0 0.875rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    border-radius: 10px;
   }
 
   /* Form fields. 16px text stops phones zooming in on focus. */
@@ -281,20 +333,26 @@ body {
     color: var(--color-ink);
     font-size: 1rem;
     font-weight: 400;
+    transition:
+      border-color 120ms,
+      box-shadow 120ms;
   }
   .field-input:focus-visible {
+    outline: none;
     border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
   }
 
-  /* A radio button or checkbox shown as a tappable chip; green when chosen. */
+  /* A radio button or checkbox shown as a tappable chip; blue when chosen. */
   .choice {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
     padding: 0 0.875rem;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 6px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: #ffffff;
     font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
@@ -311,8 +369,26 @@ body {
     color: var(--color-primary-dark);
   }
   .choice:has(input:focus-visible) {
-    outline: 3px solid var(--color-thread-gold);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+
+  /* A round filter pill; black when chosen. */
+  .pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: 2.125rem;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    background: var(--color-chip);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill[aria-current="true"] {
+    background: var(--color-ink);
+    color: #ffffff;
   }
 
   /* One day in the row of days on the booking page. */
@@ -326,7 +402,7 @@ body {
     min-height: 3.75rem;
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
+    border-radius: 14px;
     background: #ffffff;
     white-space: nowrap;
   }
@@ -337,8 +413,14 @@ body {
     background: transparent;
     color: var(--color-faint);
   }
+  .day-chip[aria-current="true"] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #ffffff;
+    text-decoration: none;
+  }
 
-  /* A time she can tap on the booking page. */
+  /* A time a customer can tap on the booking page. */
   .slot {
     min-height: 3rem;
     border: 1px solid var(--color-line);
@@ -347,34 +429,28 @@ body {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: border-color 120ms, background-color 120ms;
+    transition:
+      border-color 120ms,
+      background-color 120ms;
   }
   .slot:hover {
     border-color: var(--color-primary);
     color: var(--color-primary-dark);
+    background: var(--color-primary-soft);
   }
   .slot:active {
     background: var(--color-primary);
     color: #ffffff;
   }
-  .day-chip[aria-current="true"] {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: #ffffff;
-    text-decoration: none;
-  }
 
   .link {
     color: var(--color-primary);
     font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
-    text-underline-offset: 3px;
   }
   .link:hover {
     color: var(--color-primary-dark);
-    text-decoration-color: currentColor;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* Sign up, log in and the first steps after: one centred card. */
@@ -388,7 +464,10 @@ body {
     padding: 1.75rem 1.5rem;
     background: #ffffff;
     border: 1px solid var(--color-line);
-    border-radius: calc(var(--radius-panel) + 4px);
+    border-radius: 20px;
+    box-shadow:
+      0 1px 2px rgb(13 15 18 / 0.04),
+      0 8px 24px -12px rgb(13 15 18 / 0.08);
   }
   @media (min-width: 640px) {
     .auth-card {
@@ -396,34 +475,11 @@ body {
     }
   }
 
-  /* One thread of the band: marks "now" on the day's timeline. */
-  .band-thin {
-    height: 4px;
+  /* The blue line that marks "now" on the day's schedule. */
+  .now-line {
+    height: 2px;
     border-radius: 2px;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--color-thread-red) 0 10px,
-      var(--color-thread-gold) 10px 14px,
-      var(--color-primary) 14px 24px,
-      var(--color-thread-gold) 24px 28px
-    );
-  }
-
-  /* The woven band standing up: the edge of the sidebar on computers. */
-  .band-v {
-    width: 8px;
-    flex: none;
-    background:
-      repeating-linear-gradient(
-          180deg,
-          var(--color-primary) 0 10px,
-          var(--color-thread-gold) 10px 14px,
-          var(--color-thread-red) 14px 24px,
-          var(--color-thread-gold) 24px 28px
-        )
-        left / 4px 100% no-repeat,
-      repeating-linear-gradient(180deg, var(--color-thread-red) 0 4px, transparent 4px 14px) right /
-        2px 100% no-repeat;
+    background: var(--color-primary);
   }
 
   /* Space under the content for the bar of tabs at the bottom of a phone. */
@@ -437,7 +493,9 @@ body {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .btn {
+    .btn,
+    .field-input,
+    .slot {
       transition: none;
     }
   }

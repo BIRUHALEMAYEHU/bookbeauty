@@ -14,6 +14,7 @@ import {
 import { PAYMENT_METHODS } from "@/modules/booking/manage";
 import { getCustomer, type HistoryEntry } from "@/modules/customers/records";
 import { Icon } from "@/app/icons";
+import { Monogram } from "@/app/monogram";
 import { currentScope } from "../../current-scope";
 
 const NOTICES = [
@@ -71,12 +72,7 @@ async function Customer({
           {t("title")}
         </Link>
         <div className="flex items-center gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-14 flex-none items-center justify-center rounded-full bg-primary font-display text-2xl text-white"
-          >
-            {[...record.name][0]?.toUpperCase()}
-          </span>
+          <Monogram name={record.name} size="lg" soft />
           <div className="min-w-0 flex-1">
             <h1 className="title truncate">{record.name}</h1>
             {record.email ? <p className="truncate text-sm text-muted">{record.email}</p> : null}

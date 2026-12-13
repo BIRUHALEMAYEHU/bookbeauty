@@ -133,9 +133,8 @@ export default async function PickTimePage({
     .filter((group) => group.slots.length > 0);
 
   return (
-    <div className="app-bg flex flex-1 flex-col">
-      <div className="band" aria-hidden="true" />
-      <main className="mx-auto w-full max-w-xl flex-1 space-y-7 px-4 pb-16">
+    <div className="flex flex-1 flex-col bg-white">
+      <main className="mx-auto w-full max-w-xl flex-1 space-y-7 px-5 pb-16">
         <header className="space-y-4 pt-5">
           <Link href={place.path} className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
             <Icon name="back" width={18} height={18} />
@@ -158,7 +157,7 @@ export default async function PickTimePage({
         ) : null}
 
         {providers.length === 0 ? (
-          <p className="panel panel-pad text-muted">{t("notBookable")}</p>
+          <p className="rounded-2xl bg-wash px-4 py-5 text-muted">{t("notBookable")}</p>
         ) : (
           <>
             {service.locationType === "both" ? (
@@ -167,14 +166,14 @@ export default async function PickTimePage({
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href={href({ at: undefined, date: undefined })}
-                    className="choice"
+                    className="pill"
                     aria-current={atClientPlace ? undefined : "true"}
                   >
                     {solo ? t("atStudioSolo") : t("atStudio")}
                   </Link>
                   <Link
                     href={href({ at: "client", date: undefined })}
-                    className="choice"
+                    className="pill"
                     aria-current={atClientPlace ? "true" : undefined}
                   >
                     {t("atClientPlace")}
@@ -189,7 +188,7 @@ export default async function PickTimePage({
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href={href({ with: undefined, date: undefined })}
-                    className="choice"
+                    className="pill"
                     aria-current={chosen ? undefined : "true"}
                   >
                     {t("anyone")}
@@ -198,7 +197,7 @@ export default async function PickTimePage({
                     <Link
                       key={provider.membershipId}
                       href={href({ with: provider.membershipId, date: undefined })}
-                      className="choice"
+                      className="pill"
                       aria-current={chosen?.membershipId === provider.membershipId ? "true" : undefined}
                     >
                       {provider.displayName}
@@ -252,7 +251,9 @@ export default async function PickTimePage({
             <section className="space-y-4">
               <h2 className="title-sm">{formatDayHeading(selectedInstant, business.timeZone)}</h2>
               {slots.length === 0 ? (
-                <p className="panel panel-pad text-muted">{firstOpen ? t("noTimesDay") : t("noTimesAtAll")}</p>
+                <p className="rounded-2xl bg-wash px-4 py-5 text-muted">
+                  {firstOpen ? t("noTimesDay") : t("noTimesAtAll")}
+                </p>
               ) : (
                 <form action={holdTimeAction} className="space-y-5">
                   <input type="hidden" name="businessId" value={business.id} />

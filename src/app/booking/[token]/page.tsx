@@ -32,16 +32,16 @@ async function Summary({ booking }: { booking: GuestBooking }) {
 
   return (
     <div className="panel">
-      <div className="flex items-start justify-between gap-4 border-b border-line px-[1.125rem] py-4">
+      <div className="flex items-start justify-between gap-4 border-b border-line-soft px-4 py-4">
         <div className="min-w-0">
-          <p className="title-sm">{booking.serviceName}</p>
+          <p className="text-[1.0625rem] font-semibold">{booking.serviceName}</p>
           <p className="text-sm text-muted">{booking.businessName}</p>
         </div>
         <p className="num flex-none font-semibold">
           {formatMoney({ amount: booking.totalPrice, currency: booking.currency })}
         </p>
       </div>
-      <dl className="space-y-2.5 px-[1.125rem] py-4 text-[0.9375rem]">
+      <dl className="space-y-2.5 px-4 py-4 text-[0.9375rem]">
         <div className="flex items-center gap-3">
           <dt>
             <Icon name="calendar" className="text-primary" />
@@ -103,8 +103,7 @@ export default async function BookingPage({
 
   return (
     <div className="app-bg flex flex-1 flex-col">
-      <div className="band" aria-hidden="true" />
-      <main className="mx-auto w-full max-w-xl flex-1 space-y-6 px-4 pb-16 pt-5">
+      <main className="mx-auto w-full max-w-xl flex-1 space-y-6 px-5 pb-16 pt-6">
         {notice === "too_late" ? (
           <p className="notice notice-wait" role="status">
             {t("notices.too_late")}
@@ -117,7 +116,7 @@ export default async function BookingPage({
             <h1 className="title">{t("detailsTitle")}</h1>
             <Summary booking={booking} />
             {booking.holdExpiresAt ? (
-              <p className="notice notice-ok flex items-center gap-2 text-sm" role="status">
+              <p className="notice notice-info flex items-center gap-2 text-sm" role="status">
                 <Icon name="clock" width={18} height={18} />
                 {t("heldUntil", { time: formatTime(booking.holdExpiresAt, booking.timeZone) })}
               </p>
@@ -145,8 +144,10 @@ export default async function BookingPage({
           <>
             <div className="flex flex-col items-center gap-4 pt-6 text-center">
               <span
-                className={`flex size-16 items-center justify-center rounded-full text-white ring-2 ring-offset-[3px] ring-offset-wash ${
-                  status === "pending_approval" ? "bg-thread-gold ring-thread-gold" : "bg-primary ring-thread-gold"
+                className={`flex size-16 items-center justify-center rounded-full ring-8 ${
+                  status === "pending_approval"
+                    ? "bg-warning text-white ring-warning-tint"
+                    : "bg-success text-white ring-success-tint"
                 }`}
                 aria-hidden="true"
               >

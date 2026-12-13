@@ -25,7 +25,7 @@ export function TabBar({ items, label }: { items: NavItem[]; label: string }) {
   return (
     <nav
       aria-label={label}
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pt-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
         {items.map((item) => {
@@ -35,11 +35,11 @@ export function TabBar({ items, label }: { items: NavItem[]; label: string }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[0.75rem] font-semibold ${
-                  active ? "text-primary" : "text-muted"
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] ${
+                  active ? "font-semibold text-primary" : "font-medium text-muted"
                 }`}
               >
-                <Icon name={item.icon} width={24} height={24} strokeWidth={active ? 2 : 1.75} />
+                <Icon name={item.icon} width={22} height={22} strokeWidth={active ? 2 : 1.8} />
                 {item.label}
               </Link>
             </li>
@@ -66,7 +66,7 @@ export function SideNav({ groups, label }: { groups: NavGroup[]; label: string }
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] font-medium ${
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-[0.9375rem] font-medium ${
                       active ? "bg-primary-tint text-primary-dark" : "text-ink hover:bg-wash"
                     }`}
                   >

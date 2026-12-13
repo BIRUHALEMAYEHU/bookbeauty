@@ -104,7 +104,7 @@ async function Income({
         <div className="space-y-4 px-[1.125rem] py-5">
           <div>
             <p className="text-sm text-muted">{t("total")}</p>
-            <p className="num font-display text-4xl leading-tight">{money(report.total)}</p>
+            <p className="num text-4xl font-bold leading-tight tracking-tight">{money(report.total)}</p>
           </div>
           <dl className="flex gap-8 text-sm">
             <div>

@@ -15,7 +15,7 @@ export function ForgotPasswordForm({ botCheckSiteKey }: { botCheckSiteKey: strin
   return (
     <div className="space-y-4">
       {state.sent ? (
-        <p className="rounded-md bg-primary-tint px-3 py-2 text-sm text-primary-dark" role="status">
+        <p className="notice notice-ok text-sm" role="status">
           {t("forgotSent")}
         </p>
       ) : (

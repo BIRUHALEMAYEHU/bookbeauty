@@ -11,6 +11,7 @@ import {
   sendInvitationEmailAction,
 } from "@/modules/businesses/team-actions";
 import { Icon } from "@/app/icons";
+import { Monogram } from "@/app/monogram";
 import { currentScope } from "../current-scope";
 import { PageHeader } from "../page-header";
 import { InviteLink } from "./invite-link";
@@ -102,12 +103,7 @@ async function Team({
         <ul className="panel rows">
           {members.map((member) => (
             <li key={member.membershipId} className="row">
-              <span
-                aria-hidden="true"
-                className="flex size-9 flex-none items-center justify-center rounded-full bg-primary-tint font-display text-primary-dark"
-              >
-                {[...member.displayName][0]?.toUpperCase()}
-              </span>
+              <Monogram name={member.displayName} size="sm" soft />
               <span className="min-w-0 flex-1 truncate font-semibold">{member.displayName}</span>
               <span className="badge badge-off">{tRoles(member.role)}</span>
             </li>
