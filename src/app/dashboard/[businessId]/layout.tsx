@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Icon } from "@/app/icons";
 import { Monogram } from "@/app/monogram";
 import { listHats } from "@/modules/businesses/queries";
+import { businessLogoUrl } from "@/modules/media/photos";
 import { logoutAction } from "@/modules/identity/actions";
 import { SideNav, TabBar } from "./app-nav";
 import { currentScope } from "./current-scope";
@@ -14,7 +15,12 @@ async function Sidebar({ params }: { params: Promise<{ businessId: string }> }) 
   const { user, scope } = await currentScope(businessId);
   const t = await getTranslations("dashboard");
   const tRoles = await getTranslations("roles");
-  const [business, hats, nav] = await Promise.all([scope.business(), listHats(user.id), navigation(businessId)]);
+  const [business, hats, nav, logo] = await Promise.all([
+    scope.business(),
+    listHats(user.id),
+    navigation(businessId),
+    businessLogoUrl(scope),
+  ]);
   const others = hats.filter((hat) => hat.businessId !== businessId);
 
   return (
@@ -22,7 +28,7 @@ async function Sidebar({ params }: { params: Promise<{ businessId: string }> }) 
       <div className="flex min-w-0 flex-1 flex-col overflow-y-auto px-4 py-6">
         <details className="group relative mb-8">
           <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-2 py-2 hover:bg-wash">
-            <Monogram name={business.name} />
+            <Monogram name={business.name} src={logo} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[0.9375rem] font-semibold">{business.name}</span>
               <span className="block text-xs text-muted">{tRoles(scope.actor.role)}</span>
@@ -71,11 +77,11 @@ async function PhoneHeader({ params }: { params: Promise<{ businessId: string }>
   const { businessId } = await params;
   const { scope } = await currentScope(businessId);
   const tRoles = await getTranslations("roles");
-  const business = await scope.business();
+  const [business, logo] = await Promise.all([scope.business(), businessLogoUrl(scope)]);
   return (
     <header className="lg:hidden">
       <div className="mx-auto flex max-w-3xl items-center gap-2.5 px-5 pb-1 pt-5">
-        <Monogram name={business.name} size="sm" />
+        <Monogram name={business.name} size="sm" src={logo} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[0.9375rem] font-semibold leading-tight">{business.name}</p>
           <p className="text-xs text-muted">{tRoles(scope.actor.role)}</p>

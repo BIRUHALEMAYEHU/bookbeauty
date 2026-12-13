@@ -68,6 +68,14 @@ export async function photoStorage(scope: BusinessScope) {
 }
 
 /** The logo (or null) and the photos, oldest first. */
+/** Where the business's logo loads from, or null when it has none. */
+export async function businessLogoUrl(scope: BusinessScope): Promise<string | null> {
+  const business = await scope.business();
+  if (!business.logoMediaId) return null;
+  const [logo] = await scope.select(media, and(eq(media.id, business.logoMediaId), eq(media.purpose, "logo")));
+  return logo ? fileUrl(logo.storageKey) : null;
+}
+
 export async function listBusinessPhotos(scope: BusinessScope) {
   const [business, rows] = await Promise.all([
     scope.business(),

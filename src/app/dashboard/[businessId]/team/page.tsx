@@ -134,7 +134,7 @@ async function Team({
                       })}
                     </span>
                     <form action={revokeInvitationAction.bind(null, businessId, invitation.id)}>
-                      <button type="submit" className="btn btn-quiet btn-small">
+                      <button type="submit" className="btn btn-quiet btn-small whitespace-nowrap">
                         {t("revoke")}
                       </button>
                     </form>

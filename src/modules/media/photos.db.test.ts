@@ -7,7 +7,7 @@ import { forBusiness } from "@/db/scope";
 import { readLocalFile, storedKeys } from "@/integrations/storage";
 import { createSalon } from "@/modules/businesses/create";
 import { loadPublicBusinessPage } from "@/modules/public/pages";
-import { listBusinessPhotos, MAX_BUSINESS_PHOTOS, removePhoto, uploadPhoto } from "./photos";
+import { businessLogoUrl, listBusinessPhotos, MAX_BUSINESS_PHOTOS, removePhoto, uploadPhoto } from "./photos";
 
 function stamp() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -69,11 +69,13 @@ describe("business photos", () => {
     expect(rows.map((row) => row.id)).toEqual([second.photo.id]);
     expect(storedKeys().some((key) => first.photo.url.endsWith(key))).toBe(false);
     expect((await loadPublicBusinessPage(slug))?.pictures.logo?.url).toBe(second.photo.url);
+    expect(await businessLogoUrl(scope)).toBe(second.photo.url);
 
     expect(await removePhoto(scope, second.photo.id)).toEqual({ ok: true });
     const [business] = await db.select().from(businesses).where(eq(businesses.id, scope.businessId));
     expect(business!.logoMediaId).toBeNull();
     expect((await listBusinessPhotos(scope)).logo).toBeNull();
+    expect(await businessLogoUrl(scope)).toBeNull();
   });
 
   it("refuses files that are not photos, and more than a page shows", async () => {

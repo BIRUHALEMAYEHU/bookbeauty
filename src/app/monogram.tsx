@@ -16,20 +16,30 @@ const SIZES = {
 } as const;
 
 /**
- * A rounded square with a name's initials, standing in for a logo or photo.
+ * A rounded square with a name's initials, standing in for a logo or photo,
+ * or the logo itself when `src` is given.
  * Black for a business or the signed-in person; `soft` (grey) for people in lists.
  */
 export function Monogram({
   name,
   size = "md",
   soft = false,
+  src = null,
   className = "",
 }: {
   name: string;
   size?: keyof typeof SIZES;
   soft?: boolean;
+  /** A logo to show instead of the initials. */
+  src?: string | null;
   className?: string;
 }) {
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- files come from our own storage, already sized
+      <img src={src} alt="" className={`monogram object-cover ${SIZES[size]} ${className}`} />
+    );
+  }
   return (
     <span aria-hidden="true" className={`monogram ${soft ? "monogram-soft" : ""} ${SIZES[size]} ${className}`}>
       {initials(name)}
