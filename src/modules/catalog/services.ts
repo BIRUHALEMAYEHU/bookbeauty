@@ -16,6 +16,8 @@ const price = z.number().int().min(0).max(MAX_PRICE).nullable();
 export const serviceSchema = z.object({
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(500).optional(),
+  /** An optional heading such as "Hair"; services sharing one are offered under one filter. */
+  groupName: z.string().trim().max(40).optional(),
   durationMinutes: z.number().int().min(5).max(MAX_DURATION_MINUTES).multipleOf(5),
   bufferMinutes: z.number().int().min(0).max(MAX_BUFFER_MINUTES).multipleOf(5),
   locationType: z.enum(["studio", "client_place", "both"]),
@@ -81,6 +83,12 @@ export async function listServices(
     }));
 }
 
+/** Group names in use, in the order they first appear in the service list. */
+export async function listServiceGroups(scope: BusinessScope): Promise<string[]> {
+  const rows = await listServices(scope);
+  return [...new Set(rows.map((row) => row.groupName).filter((name): name is string => !!name))];
+}
+
 export async function getService(
   scope: BusinessScope,
   serviceId: string,
@@ -97,6 +105,7 @@ type Checked =
       values: {
         name: string;
         description: string | null;
+        groupName: string | null;
         durationMinutes: number;
         bufferMinutes: number;
         locationType: Service["locationType"];
@@ -137,6 +146,7 @@ async function check(scope: BusinessScope, input: ServiceInput): Promise<Checked
     values: {
       name: data.name,
       description: data.description || null,
+      groupName: data.groupName || null,
       durationMinutes: data.durationMinutes,
       bufferMinutes: data.bufferMinutes,
       locationType: data.locationType,
@@ -194,6 +204,7 @@ export async function updateService(
   const before = {
     name: current.name,
     description: current.description,
+    groupName: current.groupName,
     durationMinutes: current.durationMinutes,
     bufferMinutes: current.bufferMinutes,
     locationType: current.locationType,

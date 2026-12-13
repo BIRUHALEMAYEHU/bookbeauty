@@ -1,7 +1,9 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { forBusiness } from "@/db/scope";
+import { cacheTags } from "@/lib/cache-tags";
 import { getSessionUser } from "@/modules/identity/session";
 import {
   addClosure,
@@ -54,7 +56,10 @@ export async function saveWeeklyHoursAction(
   }
 
   const result = await setWeeklyHours(scope, membershipId, shifts);
-  return result.ok ? { saved: true } : { error: result.error };
+  if (!result.ok) return { error: result.error };
+  // Public pages show opening hours, built from everyone's week.
+  updateTag(cacheTags.business(businessId));
+  return { saved: true };
 }
 
 export async function addExceptionAction(
@@ -106,12 +111,13 @@ export async function addClosureAction(
     reason: String(formData.get("reason") ?? "") || undefined,
   });
   if (!result.ok) return { error: result.error };
+  updateTag(cacheTags.business(businessId));
   redirect(`/dashboard/${businessId}/hours`);
 }
 
 export async function removeClosureAction(businessId: string, closureId: string) {
   const scope = await scopeFor(businessId);
-  if (scope) await removeClosure(scope, closureId);
+  if (scope && (await removeClosure(scope, closureId)).ok) updateTag(cacheTags.business(businessId));
   redirect(`/dashboard/${businessId}/hours`);
 }
 

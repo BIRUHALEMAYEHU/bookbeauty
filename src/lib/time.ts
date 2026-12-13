@@ -162,3 +162,9 @@ export function addDays(date: LocalDate, days: number): LocalDate {
   const { year, month, day } = dateParts(date);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
+
+/** "Tuesday" for a weekday number, 0 being Sunday. */
+export function weekdayName(weekday: number) {
+  // 1 January 2023 was a Sunday.
+  return formatter("UTC", { weekday: "long" }).format(new Date(Date.UTC(2023, 0, 1 + weekday, 12)));
+}

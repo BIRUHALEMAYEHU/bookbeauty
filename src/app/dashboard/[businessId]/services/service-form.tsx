@@ -10,6 +10,7 @@ type LocationType = "studio" | "client_place" | "both";
 export type ServiceFormValues = {
   name: string;
   description: string;
+  groupName: string;
   durationMinutes: number;
   bufferMinutes: number;
   locationType: LocationType;
@@ -31,6 +32,7 @@ export function ServiceForm({
   durations,
   buffers,
   providers,
+  groups,
 }: {
   businessId: string;
   /** Null when adding a new service. */
@@ -41,6 +43,8 @@ export function ServiceForm({
   durations: Choice[];
   buffers: Choice[];
   providers: { membershipId: string; displayName: string }[];
+  /** Group names already in use, offered as suggestions so spelling stays the same. */
+  groups: string[];
 }) {
   const t = useTranslations("services");
   const [state, action, pending] = useActionState(
@@ -179,6 +183,24 @@ export function ServiceForm({
           className="field-input"
         />
         <span className="text-xs text-muted">{t("descriptionHint")}</span>
+      </label>
+
+      <label className="field">
+        <span>{t("groupName")}</span>
+        <input
+          name="groupName"
+          maxLength={40}
+          list="service-groups"
+          placeholder={t("groupPlaceholder")}
+          defaultValue={shown.groupName}
+          className="field-input"
+        />
+        <datalist id="service-groups">
+          {groups.map((group) => (
+            <option key={group} value={group} />
+          ))}
+        </datalist>
+        <span className="text-xs text-muted">{t("groupHint")}</span>
       </label>
 
       {state.error ? (

@@ -251,7 +251,26 @@
     "call": "Call",
     "chooseService": "Choose a service",
     "noServices": "Nothing to book online yet.",
-    "alsoAt": "{name} also works at"
+    "alsoAt": "{name} also works at",
+    "directions": "Directions",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "openNow": "Open now",
+    "openUntil": "until {time}",
+    "closedNow": "Closed now",
+    "opensToday": "opens at {time}",
+    "opensTomorrow": "opens tomorrow at {time}",
+    "opensOn": "opens {day} at {time}",
+    "hoursTitle": "Opening hours",
+    "closedDay": "Closed",
+    "hoursRange": "{start} to {end}",
+    "allServices": "All",
+    "nextFree": "Next free time",
+    "todayAt": "Today, {time}",
+    "tomorrowAt": "Tomorrow, {time}",
+    "bookNow": "Book now"
   },
   "booking": {
     "pickTitle": "Pick a time",
@@ -347,13 +366,27 @@
     "address": "Address or landmark (optional)",
     "addressPublic": "Show this address on my page",
     "addressPublicHint": "Leave it off if you work from home and prefer to share the address after someone books.",
+    "pin": "Map pin (optional)",
+    "pinPlaceholder": "9.0105, 38.7613",
+    "pinHere": "Use where I am",
+    "pinLocating": "Finding you…",
+    "pinHint": "Gives customers a Directions button. Press Use where I am while you are at the place, or paste a Google Maps link. Shown only when your address is shown.",
+    "pinHereFailed": "Your phone did not share its location. Allow location for this site, or paste a Google Maps link instead.",
+    "socialTitle": "Social media (optional)",
+    "instagram": "Instagram",
+    "tiktok": "TikTok",
+    "usernamePlaceholder": "Your username or profile link",
     "save": "Save",
     "saving": "Saving…",
     "saved": "Saved. Your page is updated.",
     "errors": {
       "invalid_input": "Check the form and try again.",
       "phone_invalid": "Enter a valid phone number, for example 0911 23 45 67 or 011 123 4567.",
-      "forbidden": "Only the owner can change the public page."
+      "forbidden": "Only the owner can change the public page.",
+      "pin_invalid": "We could not read that map pin. Paste a Google Maps link, or two numbers such as 9.0105, 38.7613.",
+      "pin_short_link": "Short Google Maps links hide the place. In Google Maps, press and hold your place and copy the two numbers shown, then paste them here.",
+      "instagram_invalid": "Enter your Instagram username, for example hiwot.beauty, or your profile link.",
+      "tiktok_invalid": "Enter your TikTok username, for example hiwot.beauty, or your profile link."
     }
   },
   "services": {
@@ -407,7 +440,10 @@
       "provider_invalid": "One of the people chosen is no longer on the team. Reload the page and try again.",
       "not_found": "This service no longer exists."
     },
-    "editNamed": "Change {name}"
+    "editNamed": "Change {name}",
+    "groupName": "Group (optional)",
+    "groupPlaceholder": "For example Hair, Nails or Makeup",
+    "groupHint": "Customers can filter your page by group. Leave it empty if you have only a few services."
   },
   "hours": {
     "title": "Hours",

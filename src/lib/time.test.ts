@@ -4,6 +4,7 @@ import {
   formatDate,
   formatDateTime,
   formatDayHeading,
+  weekdayName,
   formatTime,
   formatTimeOfDay,
   isLocalDate,
@@ -96,5 +97,13 @@ describe("formatDayHeading", () => {
 describe("formatDateTime", () => {
   it("combines date and time", () => {
     expect(formatDateTime(nineAmInAddis)).toBe("Tue, 27 Oct 2026, 9:00 AM");
+  });
+});
+
+describe("weekdayName", () => {
+  it("names each weekday, Sunday first", () => {
+    expect(weekdayName(0)).toBe("Sunday");
+    expect(weekdayName(2)).toBe("Tuesday");
+    expect(weekdayName(6)).toBe("Saturday");
   });
 });

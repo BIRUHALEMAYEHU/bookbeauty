@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { locations } from "@/db/schema";
 import type { BusinessScope } from "@/db/scope";
+import { parsePin, parseSocialUsername } from "@/lib/links";
 import { normaliseContactPhone } from "@/lib/phone";
 import {
   getProfessionalProfileByUserId,
@@ -17,13 +18,27 @@ export const businessPageSchema = z.object({
   locationName: z.string().trim().min(1).max(80).optional(),
   addressText: z.string().trim().max(500).optional(),
   addressPublic: z.boolean(),
+  /** A Google Maps link or "lat, lng"; empty removes the pin. */
+  pin: z.string().trim().max(2000).optional(),
+  instagram: z.string().trim().max(200).optional(),
+  tiktok: z.string().trim().max(200).optional(),
 });
 
 export type BusinessPageInput = z.input<typeof businessPageSchema>;
 
 export type BusinessPageResult =
   | { ok: true }
-  | { ok: false; error: "invalid_input" | "phone_invalid" | "forbidden" };
+  | {
+      ok: false;
+      error:
+        | "invalid_input"
+        | "phone_invalid"
+        | "forbidden"
+        | "pin_invalid"
+        | "pin_short_link"
+        | "instagram_invalid"
+        | "tiktok_invalid";
+    };
 
 /** Current values for the edit form. */
 export async function getBusinessPageSettings(scope: BusinessScope) {
@@ -41,6 +56,10 @@ export async function getBusinessPageSettings(scope: BusinessScope) {
     locationName: location?.name ?? "",
     addressText: location?.addressText ?? "",
     addressPublic: location?.addressPublic ?? false,
+    pin:
+      location?.latitude != null && location.longitude != null ? `${location.latitude}, ${location.longitude}` : "",
+    instagram: business.instagram ?? "",
+    tiktok: business.tiktok ?? "",
   };
 }
 
@@ -64,6 +83,14 @@ export async function updateBusinessPage(
     if (!phone) return { ok: false, error: "phone_invalid" };
   }
 
+  const pin = parsePin(data.pin ?? "");
+  if (pin === "short_link") return { ok: false, error: "pin_short_link" };
+  if (pin === "invalid") return { ok: false, error: "pin_invalid" };
+  const instagram = parseSocialUsername(data.instagram ?? "", "instagram");
+  if (instagram === "invalid") return { ok: false, error: "instagram_invalid" };
+  const tiktok = parseSocialUsername(data.tiktok ?? "", "tiktok");
+  if (tiktok === "invalid") return { ok: false, error: "tiktok_invalid" };
+
   const before = await getBusinessPageSettings(scope);
   const independent = before.kind === "independent";
 
@@ -80,6 +107,8 @@ export async function updateBusinessPage(
       // A solo practice's "about" is her bio, kept on the profile.
       about: independent ? null : data.about || null,
       phone,
+      instagram,
+      tiktok,
     });
     await scoped.update(
       locations,
@@ -87,6 +116,8 @@ export async function updateBusinessPage(
         ...(independent || !data.locationName ? {} : { name: data.locationName }),
         addressText: data.addressText || null,
         addressPublic: data.addressPublic,
+        latitude: pin?.latitude ?? null,
+        longitude: pin?.longitude ?? null,
         updatedAt: new Date(),
       },
       eq(locations.isDefault, true),
@@ -96,7 +127,7 @@ export async function updateBusinessPage(
       entityType: "business",
       entityId: scope.businessId,
       before,
-      after: { ...data, phone },
+      after: { ...data, phone, pin, instagram, tiktok },
     });
   });
 

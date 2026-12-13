@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { listServiceProviderChoices } from "@/modules/catalog/services";
+import { listServiceGroups, listServiceProviderChoices } from "@/modules/catalog/services";
 import { currentScope } from "../../current-scope";
 import { PageHeader } from "../../page-header";
 import { serviceFormChoices } from "../form-choices";
@@ -13,10 +13,11 @@ async function NewService({ params }: { params: Promise<{ businessId: string }> 
   if (!scope.can("services.edit")) notFound();
 
   const t = await getTranslations("services");
-  const [business, providers, choices] = await Promise.all([
+  const [business, providers, choices, groups] = await Promise.all([
     scope.business(),
     listServiceProviderChoices(scope),
     serviceFormChoices(),
+    listServiceGroups(scope),
   ]);
 
   return (
@@ -30,6 +31,7 @@ async function NewService({ params }: { params: Promise<{ businessId: string }> 
         values={{
           name: "",
           description: "",
+          groupName: "",
           durationMinutes: 60,
           bufferMinutes: 0,
           locationType: "studio",
@@ -41,6 +43,7 @@ async function NewService({ params }: { params: Promise<{ businessId: string }> 
         durations={choices.durations}
         buffers={choices.buffers}
         providers={providers.map(({ membershipId, displayName }) => ({ membershipId, displayName }))}
+        groups={groups}
       />
       </div>
     </div>

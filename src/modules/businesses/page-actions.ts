@@ -28,6 +28,9 @@ export async function updateBusinessPageAction(
     locationName: text("locationName") || undefined,
     addressText: text("addressText") || undefined,
     addressPublic: formData.get("addressPublic") === "on",
+    pin: text("pin"),
+    instagram: text("instagram"),
+    tiktok: text("tiktok"),
   });
   if (!result.ok) return { error: result.error };
 

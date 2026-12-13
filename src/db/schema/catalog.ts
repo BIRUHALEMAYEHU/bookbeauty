@@ -32,6 +32,8 @@ export const services = pgTable(
       .references(() => businesses.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     description: text("description"),
+    // An optional heading such as "Hair" or "Nails"; the public page offers one filter per group.
+    groupName: text("group_name"),
     durationMinutes: integer("duration_minutes").notNull(),
     // Time blocked after the service, for cleaning up or resting (D34).
     bufferMinutes: integer("buffer_minutes").notNull().default(0),

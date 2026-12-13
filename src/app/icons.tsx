@@ -118,6 +118,32 @@ const paths = {
       <path d="M17 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10" />
     </>
   ),
+  directions: (
+    <>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+      <circle cx="12" cy="10" r="2.25" />
+    </>
+  ),
+  instagram: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="4.5" />
+      <circle cx="12" cy="12" r="3.5" />
+      <circle cx="16.8" cy="7.2" r="0.6" fill="currentColor" />
+    </>
+  ),
+  tiktok: (
+    <path d="M13.5 4v10.5a3.25 3.25 0 1 1-3.25-3.25M13.5 4c.4 2.6 2.2 4.3 5 4.5" />
+  ),
+  photo: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+      <circle cx="9" cy="10" r="1.75" />
+      <path d="m20.5 15.5-4.5-4.5-8 8" />
+    </>
+  ),
+  trash: (
+    <path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6" />
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;

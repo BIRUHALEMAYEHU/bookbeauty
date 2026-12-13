@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   updateBusinessPageAction,
@@ -15,6 +15,9 @@ type Values = {
   locationName: string;
   addressText: string;
   addressPublic: boolean;
+  pin: string;
+  instagram: string;
+  tiktok: string;
 };
 
 const initial: PageSettingsState = {};
@@ -27,6 +30,27 @@ export function PageSettingsForm({ businessId, values }: { businessId: string; v
     initial,
   );
   const salon = values.kind === "salon";
+  const pinInput = useRef<HTMLInputElement>(null);
+  const [locating, setLocating] = useState<"idle" | "busy" | "failed">("idle");
+
+  // Fills the pin box with where the phone is now: easiest when she is at the place.
+  function fillFromHere() {
+    if (!navigator.geolocation) {
+      setLocating("failed");
+      return;
+    }
+    setLocating("busy");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (pinInput.current) {
+          pinInput.current.value = `${position.coords.latitude.toFixed(6)}, ${position.coords.longitude.toFixed(6)}`;
+        }
+        setLocating("idle");
+      },
+      () => setLocating("failed"),
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
+  }
 
   return (
     <form action={action} className="space-y-4">
@@ -66,13 +90,46 @@ export function PageSettingsForm({ businessId, values }: { businessId: string; v
         </span>
       </label>
 
+      <div className="field">
+        <label htmlFor="pin">{t("pin")}</label>
+        <div className="flex gap-2">
+          <input
+            ref={pinInput}
+            id="pin"
+            name="pin"
+            inputMode="text"
+            placeholder={t("pinPlaceholder")}
+            defaultValue={values.pin}
+            className={`${input} min-w-0 flex-1`}
+          />
+          <button type="button" onClick={fillFromHere} disabled={locating === "busy"} className="btn btn-quiet flex-none">
+            {locating === "busy" ? t("pinLocating") : t("pinHere")}
+          </button>
+        </div>
+        <span className="text-xs text-muted">{locating === "failed" ? t("pinHereFailed") : t("pinHint")}</span>
+      </div>
+
+      <div role="group" aria-labelledby="social-title" className="space-y-4 border-t border-line-soft pt-5">
+        <h2 id="social-title" className="heading">
+          {t("socialTitle")}
+        </h2>
+        <label className="field">
+          <span>{t("instagram")}</span>
+          <input name="instagram" autoCapitalize="none" placeholder={t("usernamePlaceholder")} defaultValue={values.instagram} className={input} />
+        </label>
+        <label className="field">
+          <span>{t("tiktok")}</span>
+          <input name="tiktok" autoCapitalize="none" placeholder={t("usernamePlaceholder")} defaultValue={values.tiktok} className={input} />
+        </label>
+      </div>
+
       {state.error ? (
         <p className="text-sm text-danger" role="alert">
           {t(`errors.${state.error}` as "errors.invalid_input")}
         </p>
       ) : null}
       {state.saved && !pending ? (
-        <p className="text-sm text-primary-dark" role="status">
+        <p className="text-sm text-success-ink" role="status">
           {t("saved")}
         </p>
       ) : null}

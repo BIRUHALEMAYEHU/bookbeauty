@@ -7,8 +7,10 @@ import {
   memberships,
   professionalProfiles,
   services,
+  workingHours,
 } from "@/db/schema";
 import { normaliseSlug } from "@/lib/slug";
+import { mergeWeek, type Week } from "./opening";
 
 /**
  * What guests see on public pages (F11, F12). Every query names the columns it
@@ -22,13 +24,20 @@ export type PublicLocation = {
   name: string;
   /** Null when the business chose not to show its address (D56). */
   addressText: string | null;
+  /** The map pin, shown only with a public address. */
+  latitude: number | null;
+  longitude: number | null;
 };
+
+/** Instagram and TikTok usernames, without the @. */
+export type PublicSocial = { instagram: string | null; tiktok: string | null };
 
 /** A service as guests see it (F13). Prices are santim. */
 export type PublicService = {
   id: string;
   name: string;
   description: string | null;
+  groupName: string | null;
   durationMinutes: number;
   locationType: (typeof services.locationType.enumValues)[number];
   priceStudio: number | null;
@@ -45,6 +54,10 @@ export type PublicBusinessPage = {
   category: (typeof businesses.category.enumValues)[number];
   about: string | null;
   phone: string | null;
+  timeZone: string;
+  social: PublicSocial;
+  /** Opening hours: when anyone who works there is working. */
+  week: Week;
   locations: PublicLocation[];
   services: PublicService[];
   team: PublicTeamMember[];
@@ -57,6 +70,9 @@ export type PublicPlace =
       businessId: string;
       location: PublicLocation | null;
       phone: string | null;
+      timeZone: string;
+      social: PublicSocial;
+      week: Week;
       services: PublicService[];
     };
 
@@ -74,6 +90,8 @@ async function publicLocations(businessId: string): Promise<PublicLocation[]> {
       name: locations.name,
       addressText: locations.addressText,
       addressPublic: locations.addressPublic,
+      latitude: locations.latitude,
+      longitude: locations.longitude,
     })
     .from(locations)
     .where(and(eq(locations.businessId, businessId), eq(locations.status, "active")))
@@ -81,7 +99,23 @@ async function publicLocations(businessId: string): Promise<PublicLocation[]> {
   return rows.map((row) => ({
     name: row.name,
     addressText: row.addressPublic ? row.addressText : null,
+    latitude: row.addressPublic ? row.latitude : null,
+    longitude: row.addressPublic ? row.longitude : null,
   }));
+}
+
+/** The union of the weekly shifts of everyone still working there. */
+async function publicWeek(businessId: string): Promise<Week> {
+  const shifts = await db
+    .select({
+      weekday: workingHours.weekday,
+      startMinute: workingHours.startMinute,
+      endMinute: workingHours.endMinute,
+    })
+    .from(workingHours)
+    .innerJoin(memberships, eq(memberships.id, workingHours.membershipId))
+    .where(and(eq(workingHours.businessId, businessId), inArray(memberships.status, ACTING)));
+  return mergeWeek(shifts);
 }
 
 /** Active services in the order the business arranged them. */
@@ -91,6 +125,7 @@ async function publicServices(businessId: string): Promise<PublicService[]> {
       id: services.id,
       name: services.name,
       description: services.description,
+      groupName: services.groupName,
       durationMinutes: services.durationMinutes,
       locationType: services.locationType,
       priceStudio: services.priceStudio,
@@ -115,6 +150,9 @@ export async function loadPublicBusinessPage(rawSlug: string): Promise<PublicBus
       category: businesses.category,
       about: businesses.about,
       phone: businesses.phone,
+      timeZone: businesses.timeZone,
+      instagram: businesses.instagram,
+      tiktok: businesses.tiktok,
     })
     .from(businesses)
     .where(
@@ -131,9 +169,12 @@ export async function loadPublicBusinessPage(rawSlug: string): Promise<PublicBus
     .where(and(eq(memberships.businessId, business.id), inArray(memberships.status, ACTING)))
     .orderBy(asc(memberships.startedAt));
 
+  const { instagram, tiktok, ...rest } = business;
   return {
-    ...business,
+    ...rest,
     slug: business.slug,
+    social: { instagram, tiktok },
+    week: await publicWeek(business.id),
     locations: await publicLocations(business.id),
     services: await publicServices(business.id),
     team,
@@ -167,6 +208,9 @@ export async function loadPublicProfilePage(rawHandle: string): Promise<PublicPr
       name: businesses.name,
       slug: businesses.slug,
       phone: businesses.phone,
+      timeZone: businesses.timeZone,
+      instagram: businesses.instagram,
+      tiktok: businesses.tiktok,
     })
     .from(memberships)
     .innerJoin(businesses, eq(businesses.id, memberships.businessId))
@@ -190,6 +234,9 @@ export async function loadPublicProfilePage(rawHandle: string): Promise<PublicPr
         businessId: row.businessId,
         location: location ?? null,
         phone: row.phone,
+        timeZone: row.timeZone,
+        social: { instagram: row.instagram, tiktok: row.tiktok },
+        week: await publicWeek(row.businessId),
         services: await publicServices(row.businessId),
       });
     }

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { archiveServiceAction, restoreServiceAction } from "@/modules/catalog/actions";
-import { getService, listServiceProviderChoices } from "@/modules/catalog/services";
+import { getService, listServiceGroups, listServiceProviderChoices } from "@/modules/catalog/services";
 import { currentScope } from "../../current-scope";
 import { PageHeader } from "../../page-header";
 import { serviceFormChoices } from "../form-choices";
@@ -27,10 +27,11 @@ async function EditService({
   if (!service) notFound();
 
   const t = await getTranslations("services");
-  const [business, providers, choices] = await Promise.all([
+  const [business, providers, choices, groups] = await Promise.all([
     scope.business(),
     listServiceProviderChoices(scope),
     serviceFormChoices(service),
+    listServiceGroups(scope),
   ]);
   const archived = service.status === "archived";
 
@@ -45,6 +46,7 @@ async function EditService({
         values={{
           name: service.name,
           description: service.description ?? "",
+          groupName: service.groupName ?? "",
           durationMinutes: service.durationMinutes,
           bufferMinutes: service.bufferMinutes,
           locationType: service.locationType,
@@ -55,6 +57,7 @@ async function EditService({
         durations={choices.durations}
         buffers={choices.buffers}
         providers={providers.map(({ membershipId, displayName }) => ({ membershipId, displayName }))}
+        groups={groups}
       />
       </div>
 

@@ -20,6 +20,7 @@ export type ServiceFormState = {
   values?: {
     name: string;
     description: string;
+    groupName: string;
     durationMinutes: number;
     bufferMinutes: number;
     priceStudio: string;
@@ -56,6 +57,7 @@ export async function saveServiceAction(
   const values = {
     name: String(formData.get("name") ?? ""),
     description: String(formData.get("description") ?? ""),
+    groupName: String(formData.get("groupName") ?? ""),
     durationMinutes: Number(formData.get("durationMinutes")),
     bufferMinutes: Number(formData.get("bufferMinutes")),
     priceStudio: String(formData.get("priceStudio") ?? ""),
@@ -74,6 +76,7 @@ export async function saveServiceAction(
   const input: ServiceInput = {
     name: String(formData.get("name") ?? ""),
     description: String(formData.get("description") ?? "") || undefined,
+    groupName: String(formData.get("groupName") ?? "") || undefined,
     durationMinutes: Number(formData.get("durationMinutes")),
     bufferMinutes: Number(formData.get("bufferMinutes")),
     locationType: String(formData.get("locationType")) as ServiceInput["locationType"],

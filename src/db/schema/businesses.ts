@@ -66,6 +66,9 @@ export const businesses = pgTable(
       .references(() => users.id),
     about: text("about"),
     phone: text("phone"),
+    // Usernames only, without the @ or the site address; the page builds the links.
+    instagram: text("instagram"),
+    tiktok: text("tiktok"),
     // Media table arrives in Layer 1; store the id without a foreign key for now.
     logoMediaId: uuid("logo_media_id"),
     timeZone: text("time_zone").notNull().default("Africa/Addis_Ababa"),

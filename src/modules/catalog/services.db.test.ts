@@ -317,6 +317,7 @@ describe("services in a solo practice", () => {
         id: created.service.id,
         name: "Bridal makeup",
         description: null,
+        groupName: null,
         durationMinutes: 120,
         locationType: "both",
         priceStudio: 300_000,
