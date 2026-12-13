@@ -34,6 +34,17 @@ const schema = z.object({
   EMAIL_FROM: z.string().optional(),
   TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
+  /**
+   * Photo storage: any S3-compatible bucket (Cloudflare R2 proposed, technical
+   * plan Section 2). STORAGE_PUBLIC_URL is where the bucket's files are served
+   * from, for example an R2 public bucket address or a custom domain.
+   */
+  STORAGE_ENDPOINT: optionalUrl,
+  STORAGE_BUCKET: z.string().optional(),
+  STORAGE_ACCESS_KEY_ID: z.string().optional(),
+  STORAGE_SECRET_ACCESS_KEY: z.string().optional(),
+  STORAGE_PUBLIC_URL: optionalUrl,
+  STORAGE_REGION: z.string().default("auto"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
@@ -58,4 +69,30 @@ export function telegramEnabled() {
 /** Customers can link Telegram only when the bot can also receive their "Start". */
 export function telegramMessagesEnabled() {
   return telegramEnabled() && Boolean(env.TELEGRAM_WEBHOOK_SECRET);
+}
+
+/** Photos can be uploaded: a bucket is set up, or this is a developer's machine or a test. */
+export function photosEnabled() {
+  return remoteStorageConfigured() || localStorageAllowed();
+}
+
+/**
+ * Without a bucket, files may go to a folder on this computer only in
+ * development, tests, or a production build served from localhost. A real
+ * server's disk is wiped on every deploy, so it never gets the folder.
+ */
+export function localStorageAllowed() {
+  if (env.NODE_ENV !== "production") return true;
+  const host = new URL(hosts.app).hostname;
+  return host === "localhost" || host === "127.0.0.1";
+}
+
+export function remoteStorageConfigured() {
+  return Boolean(
+    env.STORAGE_ENDPOINT &&
+      env.STORAGE_BUCKET &&
+      env.STORAGE_ACCESS_KEY_ID &&
+      env.STORAGE_SECRET_ACCESS_KEY &&
+      env.STORAGE_PUBLIC_URL,
+  );
 }

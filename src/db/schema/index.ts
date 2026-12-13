@@ -10,3 +10,4 @@ export * from "./audit";
 export * from "./entitlements";
 export * from "./abuse";
 export * from "./platform";
+export * from "./media";

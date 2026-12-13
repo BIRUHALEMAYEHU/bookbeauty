@@ -270,7 +270,9 @@
     "nextFree": "Next free time",
     "todayAt": "Today, {time}",
     "tomorrowAt": "Tomorrow, {time}",
-    "bookNow": "Book now"
+    "bookNow": "Book now",
+    "photosTitle": "Photos",
+    "photoOf": "Photo {number} of {name}"
   },
   "booking": {
     "pickTitle": "Pick a time",
@@ -1009,5 +1011,28 @@
     "share": "Share",
     "telegram": "Send on Telegram",
     "viewPage": "Open your page"
+  },
+  "photos": {
+    "title": "Photos",
+    "hint": "Your logo and a few photos of your place and your work. They show at the top of your page.",
+    "logo": "Logo",
+    "logoHint": "A square picture works best. Without one, your initials are shown.",
+    "addLogo": "Add a logo",
+    "changeLogo": "Change logo",
+    "removeLogo": "Remove",
+    "photos": "Photos of your place and work ({count} of {max})",
+    "addPhoto": "Add a photo",
+    "removePhoto": "Remove this photo",
+    "uploading": "Uploading…",
+    "full": "You have {max} photos, the most a page can show. Remove one to add another.",
+    "storage": "{used} MB of {limit} MB used",
+    "errors": {
+      "forbidden": "Only the owner can change the page's photos.",
+      "not_an_image": "That file is not a photo we can use. Try a JPG or PNG photo.",
+      "too_large": "That photo is too large. Try a smaller one.",
+      "too_many": "A page can show {max} photos. Remove one to add another.",
+      "storage_full": "Your plan's photo storage is full. Remove a photo to add another.",
+      "storage_unavailable": "The photo could not be saved just now. Try again in a minute."
+    }
   }
 }

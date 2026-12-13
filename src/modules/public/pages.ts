@@ -4,11 +4,13 @@ import { db } from "@/db/client";
 import {
   businesses,
   locations,
+  media,
   memberships,
   professionalProfiles,
   services,
   workingHours,
 } from "@/db/schema";
+import { fileUrl } from "@/integrations/storage";
 import { normaliseSlug } from "@/lib/slug";
 import { mergeWeek, type Week } from "./opening";
 
@@ -28,6 +30,12 @@ export type PublicLocation = {
   latitude: number | null;
   longitude: number | null;
 };
+
+/** A photo as guests see it. */
+export type PublicPhoto = { url: string; width: number; height: number };
+
+/** The business's logo (null shows initials) and its photos, oldest first. */
+export type PublicPhotos = { logo: PublicPhoto | null; photos: PublicPhoto[] };
 
 /** Instagram and TikTok usernames, without the @. */
 export type PublicSocial = { instagram: string | null; tiktok: string | null };
@@ -58,6 +66,7 @@ export type PublicBusinessPage = {
   social: PublicSocial;
   /** Opening hours: when anyone who works there is working. */
   week: Week;
+  pictures: PublicPhotos;
   locations: PublicLocation[];
   services: PublicService[];
   team: PublicTeamMember[];
@@ -73,6 +82,7 @@ export type PublicPlace =
       timeZone: string;
       social: PublicSocial;
       week: Week;
+      pictures: PublicPhotos;
       services: PublicService[];
     };
 
@@ -102,6 +112,30 @@ async function publicLocations(businessId: string): Promise<PublicLocation[]> {
     latitude: row.addressPublic ? row.latitude : null,
     longitude: row.addressPublic ? row.longitude : null,
   }));
+}
+
+async function publicPhotos(businessId: string, logoMediaId: string | null): Promise<PublicPhotos> {
+  const rows = await db
+    .select({
+      id: media.id,
+      purpose: media.purpose,
+      storageKey: media.storageKey,
+      width: media.width,
+      height: media.height,
+    })
+    .from(media)
+    .where(and(eq(media.businessId, businessId), inArray(media.purpose, ["logo", "business_photo"])))
+    .orderBy(asc(media.createdAt));
+  const photo = (row: (typeof rows)[number]): PublicPhoto => ({
+    url: fileUrl(row.storageKey),
+    width: row.width,
+    height: row.height,
+  });
+  const logo = rows.find((row) => row.purpose === "logo" && row.id === logoMediaId);
+  return {
+    logo: logo ? photo(logo) : null,
+    photos: rows.filter((row) => row.purpose === "business_photo").map(photo),
+  };
 }
 
 /** The union of the weekly shifts of everyone still working there. */
@@ -153,6 +187,7 @@ export async function loadPublicBusinessPage(rawSlug: string): Promise<PublicBus
       timeZone: businesses.timeZone,
       instagram: businesses.instagram,
       tiktok: businesses.tiktok,
+      logoMediaId: businesses.logoMediaId,
     })
     .from(businesses)
     .where(
@@ -169,12 +204,13 @@ export async function loadPublicBusinessPage(rawSlug: string): Promise<PublicBus
     .where(and(eq(memberships.businessId, business.id), inArray(memberships.status, ACTING)))
     .orderBy(asc(memberships.startedAt));
 
-  const { instagram, tiktok, ...rest } = business;
+  const { instagram, tiktok, logoMediaId, ...rest } = business;
   return {
     ...rest,
     slug: business.slug,
     social: { instagram, tiktok },
     week: await publicWeek(business.id),
+    pictures: await publicPhotos(business.id, logoMediaId),
     locations: await publicLocations(business.id),
     services: await publicServices(business.id),
     team,
@@ -211,6 +247,7 @@ export async function loadPublicProfilePage(rawHandle: string): Promise<PublicPr
       timeZone: businesses.timeZone,
       instagram: businesses.instagram,
       tiktok: businesses.tiktok,
+      logoMediaId: businesses.logoMediaId,
     })
     .from(memberships)
     .innerJoin(businesses, eq(businesses.id, memberships.businessId))
@@ -237,6 +274,7 @@ export async function loadPublicProfilePage(rawHandle: string): Promise<PublicPr
         timeZone: row.timeZone,
         social: { instagram: row.instagram, tiktok: row.tiktok },
         week: await publicWeek(row.businessId),
+        pictures: await publicPhotos(row.businessId, row.logoMediaId),
         services: await publicServices(row.businessId),
       });
     }

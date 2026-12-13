@@ -16,6 +16,7 @@ export const RESERVED_NAMES = new Set([
   "help",
   "join",
   "login",
+  "media",
   "logout",
   "me",
   "onboarding",

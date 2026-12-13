@@ -46,3 +46,6 @@ next-env.d.ts
 
 # exported chat from the previous editor
 /cursor_general_chat.md
+
+# photos saved on a developer machine (no bucket configured)
+/.data/

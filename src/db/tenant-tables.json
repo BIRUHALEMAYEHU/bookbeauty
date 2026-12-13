@@ -19,7 +19,8 @@
     "appointments",
     "messages",
     "telegramLinks",
-    "telegramLinkCodes"
+    "telegramLinkCodes",
+    "media"
   ],
   "alsoGuarded": {
     "businesses": "The business row itself. Read and change it through scope.business() and scope.updateBusiness().",

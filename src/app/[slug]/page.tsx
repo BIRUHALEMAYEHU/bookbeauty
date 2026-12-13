@@ -9,7 +9,7 @@ import { directionsUrl, socialUrl } from "@/lib/links";
 import { formatTimeOfDay, weekdayName } from "@/lib/time";
 import type { Week } from "@/modules/public/opening";
 import { formatPhone } from "@/lib/phone";
-import type { PublicBusinessPage, PublicLocation, PublicProfilePage, PublicService, PublicSocial } from "@/modules/public/pages";
+import type { PublicBusinessPage, PublicLocation, PublicPhotos, PublicProfilePage, PublicService, PublicSocial } from "@/modules/public/pages";
 import { publicBusinessPage, publicProfilePage } from "./data";
 import { NextFreeBar, OpenNow } from "./live";
 import { ServiceList } from "./service-list";
@@ -65,22 +65,42 @@ export default async function PublicPage({ params }: PageProps<"/[slug]">) {
   );
 }
 
-/** A dotted blue band, with the initials tile sitting on its lower edge until photos arrive. */
+/** The first photo across the top (or a dotted blue band), with the logo or initials on its lower edge. */
 function Hero({
   name,
   subtitle,
+  pictures,
   status,
   children,
 }: {
   name: string;
   subtitle: string;
+  pictures: PublicPhotos;
   status?: React.ReactNode;
   children?: React.ReactNode;
 }) {
+  const cover = pictures.photos[0];
   return (
     <header className="text-center">
-      <div className="dots flex h-36 items-end justify-center sm:rounded-b-3xl">
-        <Monogram name={name} size="xl" className="-mb-[2.625rem] border-4 border-white" />
+      <div
+        className={`relative flex items-end justify-center sm:rounded-b-3xl ${cover ? "h-48 bg-wash" : "dots h-36"}`}
+      >
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element -- files come from our own storage, already sized
+          <img src={cover.url} alt="" className="absolute inset-0 size-full object-cover sm:rounded-b-3xl" />
+        ) : null}
+        {pictures.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- files come from our own storage, already sized
+          <img
+            src={pictures.logo.url}
+            alt=""
+            width={84}
+            height={84}
+            className="relative -mb-[2.625rem] size-[5.25rem] rounded-[28%] border-4 border-white bg-white object-cover"
+          />
+        ) : (
+          <Monogram name={name} size="xl" className="relative -mb-[2.625rem] border-4 border-white" />
+        )}
       </div>
       <div className="flex flex-col items-center gap-1.5 px-5 pt-14">
         <h1 className="title text-[1.625rem]">{name}</h1>
@@ -183,6 +203,31 @@ async function Hours({ week }: { week: Week }) {
   );
 }
 
+/** The place's photos in a row that scrolls sideways. */
+async function Gallery({ name, pictures }: { name: string; pictures: PublicPhotos }) {
+  if (pictures.photos.length < 2) return null;
+  const t = await getTranslations("public");
+  return (
+    <Section title={t("photosTitle")}>
+      <ul className="-mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 pt-2">
+        {pictures.photos.map((photo, index) => (
+          <li key={photo.url} className="flex-none snap-start">
+            {/* eslint-disable-next-line @next/next/no-img-element -- files come from our own storage, already sized */}
+            <img
+              src={photo.url}
+              alt={t("photoOf", { name, number: index + 1 })}
+              width={photo.width}
+              height={photo.height}
+              loading="lazy"
+              className="h-44 w-auto max-w-[80vw] rounded-2xl object-cover"
+            />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 /** The services, plus the bar with the next free time. */
 async function Booking({
   businessId,
@@ -222,6 +267,7 @@ async function BusinessView({ page }: { page: PublicBusinessPage }) {
       <Hero
         name={page.name}
         subtitle={address ? `${tCategory(page.category)}, ${address}` : tCategory(page.category)}
+        pictures={page.pictures}
         status={
           <Suspense fallback={null}>
             <OpenNow businessId={page.id} week={page.week} timeZone={page.timeZone} />
@@ -232,6 +278,8 @@ async function BusinessView({ page }: { page: PublicBusinessPage }) {
       </Hero>
 
       <Booking businessId={page.id} services={page.services} bookPath={`/${page.slug}/book`} timeZone={page.timeZone} />
+
+      <Gallery name={page.name} pictures={page.pictures} />
 
       {page.about ? (
         <Section title={t("about")}>
@@ -283,6 +331,7 @@ async function ProfileView({ page }: { page: PublicProfilePage }) {
       <Hero
         name={page.displayName}
         subtitle={subtitle}
+        pictures={practice?.pictures ?? { logo: null, photos: [] }}
         status={
           practice ? (
             <Suspense fallback={null}>
@@ -311,6 +360,8 @@ async function ProfileView({ page }: { page: PublicProfilePage }) {
           timeZone={practice.timeZone}
         />
       ) : null}
+
+      {practice ? <Gallery name={page.displayName} pictures={practice.pictures} /> : null}
 
       {salons.length > 0 ? (
         <Section title={own ? t("alsoAt", { name: page.displayName }) : t("whereToBook", { name: page.displayName })}>
